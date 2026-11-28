@@ -57,14 +57,17 @@ function handleCompleted(res) {
     if (rw.cultivation) parts.push(rw.cultivation >= 9999 ? '天道饋贈修為' : '修為+' + rw.cultivation);
     for (const [k, n] of Object.entries(rw.items || {})) parts.push(ITEMS[k].name + '×' + n);
     toast('【叮！】完成任務「' + q.title + '」' + (parts.length ? '\n獲得 ' + parts.join('、') : ''));
-    if (rw.unlock === 'cauldron') queueStory('cauldron_unlock');
-    if (rw.unlock === 'valley') queueStory('valley_unlock');
+    if (rw.unlock === 'cauldron') deferStory('cauldron_unlock');
+    if (rw.unlock === 'valley') deferStory('valley_unlock');
     if (rw.unlock === 'boss') toast('【叮！】寒潭封印鬆動，首領出現了！', '#f2665e');
-    if (rw.unlock === 'boss2') queueStory('boss2_unlock');
-    if (id === 'm13') queueStory('ch2_ending', () => { setFlag('ch2Clear'); save(); toast('【叮！】第二回「浮陸渡口」完成！\n第三回「鏡湖迷蹤」製作中，敬請期待。', '#f7c948'); });
+    if (rw.unlock === 'boss2') deferStory('boss2_unlock');
+    if (id === 'm13') deferStory('ch2_ending', () => { setFlag('ch2Clear'); save(); toast('【叮！】第二回「浮陸渡口」完成！\n第三回「鏡湖迷蹤」製作中，敬請期待。', '#f7c948'); });
   }
 }
 function quest(ev) { handleCompleted(notify(G(), ev)); }
+// 戰鬥中觸發的劇情先排隊，等結算面板關閉（以及首領淨化劇情）之後才依序播放
+function deferStory(id, then) { if (S.scene === 'battle' || S.battle) (S.afterBattle || (S.afterBattle = [])).push([id, then]); else queueStory(id, then); }
+function flushAfterBattle() { const L = S.afterBattle || []; S.afterBattle = []; for (const [id, then] of L) queueStory(id, then); }
 function checkAll() { quest({ type: 'realm' }); quest({ type: 'party' }); quest({ type: 'catchKinds' }); for (const a of Object.keys(AREAS)) quest({ type: 'explore', target: a }); }
 function gainCultivation(n) {
   const r0 = hero().realm, res = addCultivation(hero(), n); S.game = { ...G(), hero: res.hero };
@@ -95,6 +98,7 @@ function toHub(id) {
   if (!G()) return; if (!TOWNS[id] || (id === 'dock' && !G().flags.dock)) id = 'town';
   S.scene = 'town'; S.hub = id; S.area = null; S.game = { ...G(), location: id }; playBGM('town'); save();
   if (id === 'town' && G().flags.dock && !G().flags.ch2IntroSeen) { setFlag('ch2IntroSeen'); queueStory('ch2_intro'); }
+  if (id === 'dock' && !G().flags.ch2IntroSeen) { setFlag('ch2IntroSeen'); queueStory('ch2_intro'); }
   if (id === 'dock' && !G().flags.dockSeen) { setFlag('dockSeen'); queueStory('dock_first'); }
 }
 function toArea(id) { if (!G()) return; if (!AREAS[id]) return toTown(); S.scene = 'area'; S.area = id; S.game = { ...G(), location: id }; playBGM('explore'); save(); if (id === 'forest' && !G().flags.forestSeen) { setFlag('forestSeen'); queueStory('forest_enter'); } if (id === 'valley' && !G().flags.valleySeen) { setFlag('valleySeen'); queueStory('valley_enter'); } if (id === 'cloudpath' && !G().flags.cloudSeen) { setFlag('cloudSeen'); queueStory('cloudpath_enter'); } }
@@ -243,9 +247,9 @@ function closeResult() {
   const b = B(); const r = b.result; const after = b.after; const boss = b.isBoss;
   go(() => {
     S.battle = null;
-    if (r && r.lose) { S.game = healAll({ ...G(), hero: { ...hero(), stones: Math.floor(hero().stones / 2) } }); toTown(); queueStory('lose'); }
-    else if (boss) { const bi = BOSS_INFO[S.area] || BOSS_INFO.valley, ch1 = S.area === 'valley'; toTown(); queueStory(bi.after, () => { if (ch1) toast('【叮！】任務「一念築基」已發布：打開「修煉」服下築基丹！'); }); }
-    else { toArea(S.area); if (after) after(); }
+    if (r && r.lose) { S.game = healAll({ ...G(), hero: { ...hero(), stones: Math.floor(hero().stones / 2) } }); toTown(); queueStory('lose'); flushAfterBattle(); }
+    else if (boss) { const bi = BOSS_INFO[S.area] || BOSS_INFO.valley, ch1 = S.area === 'valley'; toTown(); queueStory(bi.after, () => { if (ch1) toast('【叮！】任務「一念築基」已發布：打開「修煉」服下築基丹！'); flushAfterBattle(); }); }
+    else { toArea(S.area); if (after) after(); flushAfterBattle(); }
     checkAll(); save();
   });
 }
@@ -660,7 +664,7 @@ function doBreakthrough() {
   closeSheet(); SFX.levelUp(); FX.flash = 1; FX.flashColor = '#fff4c0'; shake(.8);
   for (let i = 0; i < 6; i++) setTimeout(() => burst(540, 900, 30, ['#f7c948', '#fff', '#b28cff'], 1200, { up: 300 }), i * 180);
   quest({ type: 'realm' }); save();
-  queueStory('ending', () => { setFlag('demoClear'); save(); toast('【叮！】第一回「青嵐初醒」完成！\n第二回「浮陸渡口」開啟，去找秦鎮長吧。', '#f7c948'); });
+  queueStory('ending', () => { setFlag('demoClear'); setFlag('ch2IntroSeen'); save(); toast('【叮！】第一回「青嵐初醒」完成！\n第二回「浮陸渡口」開啟！', '#f7c948'); queueStory('ch2_intro'); });
 }
 // 世界地圖：依章節排列的節點，鎖住的顯示解鎖條件
 function sheetMap(X) {

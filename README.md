@@ -33,7 +33,7 @@
 
 ## 常用指令
 ```
-node tools/test.mjs                 # 邏輯、平衡模擬、舊存檔遷移（29 項）
+node tools/test.mjs                 # 邏輯、平衡模擬、舊存檔遷移（30 項）
 python tools/build_assets.py        # raw → WebP、PWA 圖示、更新 sw.js 快取清單與版本
 ```
 部署時只需要：`index.html`、`manifest.webmanifest`、`sw.js`、`js/`、`data/`、`assets/img/`、`assets/audio/`、`icons/`。

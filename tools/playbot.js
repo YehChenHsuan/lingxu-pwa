@@ -29,6 +29,7 @@ function tryFuse() {
   return false;
 }
 function stepBot() {
+  if (S.dlg && S.dlg.id && BOT.lastDlg !== S.dlg) { BOT.lastDlg = S.dlg; (BOT.storyLog || (BOT.storyLog = [])).push(S.dlg.id); }
   if (S.dlg) { A.advanceDlg(); A.advanceDlg(); BOT.dialogs++; BOT.estSec += 1.2; return; }
   if (S.scene === 'title') { A.startNew(); return; }
   if (S.scene === 'starter') { A.chooseStarter('dewfrog'); return; }
@@ -71,5 +72,5 @@ export async function run(n = 500, until = 'demoClear') {
 function summary(extra) {
   const g = S.game || {}; const h = g.hero || {};
   return JSON.stringify({ extra, scene: S.scene, hub: S.hub, demoClear: !!(g.flags && g.flags.demoClear), ch2Clear: !!(g.flags && g.flags.ch2Clear), realm: h.realm, cult: h.cultivation, stones: h.stones, party: (g.party || []).map(m => m.species + m.level), bag: (g.bag || []).length,
-    done: Object.keys((g.quests || {}).done || {}), active: (g.quests || {}).active, explore: g.explore, items: g.items, ...BOT, log: BOT.log.slice(-8), estMin: +(BOT.estSec / 60).toFixed(1) });
+    done: Object.keys((g.quests || {}).done || {}), active: (g.quests || {}).active, explore: g.explore, items: g.items, ...BOT, log: BOT.log.slice(-8), storyLog: BOT.storyLog || [], lastDlg: undefined, estMin: +(BOT.estSec / 60).toFixed(1) });
 }

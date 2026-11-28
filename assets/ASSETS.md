@@ -11,10 +11,18 @@
 | blightjiao | 首領蝕心蛟 | Codex gpt-image | |
 | cauldron | 太初煉妖鼎（亦用於 PWA 圖示） | Codex gpt-image | |
 | bg_title、bg_town、bg_forest、bg_valley | 直式場景背景 | Antigravity gemini-3.8-flash-medium | |
+| boatman | 第二回 船老大老錨 | Codex gpt-image（sprite-gen，native alpha） | |
+| cloudsheep、ashmouse、vinegecko、sandtoad | 第二回野生妖靈 | Codex gpt-image | |
+| skywhale、sandscorp | 第二回配方限定妖靈 | Codex gpt-image | |
+| blightroc | 第二回首領蝕羽鵬 | Codex gpt-image | |
+| bg_dock、bg_cloudpath | 第二回直式場景 | Antigravity gemini-3.8-flash-medium | |
+| pano_forest、pano_valley | 探索橫向全景 | Antigravity gemini-3.8-flash-medium | 建置時左右交叉淡化成無縫 |
+| pano_cloudpath | 探索橫向全景 | Antigravity gemini-4-argon-medium | 同上（第一個模型未產出，換模型） |
+| anim_<物種>_walk／_hop（18 組） | 探索連續動作圖：走路 4 格、跳躍 2 格 | Codex gpt-image（焰尾狸由 Codex 代理經 sprite-gen；其餘 17 組經本機 `tools/anim_batch.py` 呼叫 sprite-gen） | 以原立繪為參考圖，側面朝右 |
 
 ## 轉檔
 `python tools/build_assets.py`：清除淡雜點與漂浮碎片 → 裁透明邊 → 縮到顯示尺寸（角色 480–640px 高、背景 720×1290）→ 加白色貼紙描邊 → WebP（角色 q84、alpha 無損；背景 q74）。
-原圖 19.8 MB → 遊戲用 1.11 MB（5.6%）。PWA 圖示為 256 色 PNG（108 KB）。
+原圖 39.2 MB → 遊戲用靜態圖 1.93 MB（4.9%）；連續動作圖集 18 組共 2.7 MB。PWA 圖示為 256 色 PNG（108 KB）。
 
 ## 音樂（全部 CC0，可免費商用、不需署名；以下為致謝）
 | 遊戲用途 | 曲名 | 作者 | 來源 |
