@@ -12,7 +12,8 @@ export function findRecipe(spA, spB) {
 export function fusionResult(monA, monB) {
   const level = Math.max(1, Math.round((monA.level + monB.level) / 2) + 2);
   const recipe = findRecipe(monA.species, monB.species);
-  if (recipe) return { species: recipe.result, level, recipe: true };
+  // 古方煉出的妖靈至少不低於材料中較高的等級，避免跨章配方煉出來上不了場
+  if (recipe) return { species: recipe.result, level: Math.max(level, monA.level, monB.level), recipe: true };
   const species = monB.level > monA.level ? monB.species : monA.species;
   return { species, level, recipe: false };
 }

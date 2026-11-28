@@ -115,8 +115,14 @@ export function deserialize(str) {
   if (!o || typeof o !== 'object' || !o.hero || !Array.isArray(o.party) || !o.items || typeof o.items !== 'object' || !o.quests || !Array.isArray(o.quests.active)) return null;
   let v = o.v | 0;
   if (v < 1 || v > SAVE_VERSION) return null;                 // 太舊或來自更新版本：拒絕，不硬讀
-  while (v < SAVE_VERSION) { o = MIGRATIONS[v](o); v += 1; o.v = v; }
-  catchUpChapters(o);
+  // 缺的巢狀欄位先補齊；隊伍與靈寵袋都空的存檔無法遊玩，直接拒絕（讓呼叫方改讀備份）
+  o.quests.done = o.quests.done || {}; o.quests.progress = o.quests.progress || {}; o.flags = o.flags || {}; o.bag = o.bag || [];
+  if (!o.party.length && !o.bag.length) return null;
+  if (!o.party.length) o.party = o.bag.splice(0, Math.min(3, o.bag.length));   // 隊伍空但袋裡有妖靈：自動編入
+  try {
+    while (v < SAVE_VERSION) { o = MIGRATIONS[v](o); v += 1; o.v = v; }
+    catchUpChapters(o);
+  } catch { return null; }
   const base = newGame(o.hero.name);
   // 修復舊版可能產生的重複 UID：重複者重新編號
   const seen = new Set(); let nu = Math.max(o.nextUid || 1, ...[...o.party, ...(o.bag || [])].map((m) => (m.uid | 0) + 1));

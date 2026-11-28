@@ -49,9 +49,9 @@ function save() {
   try { const prev = localStorage.getItem(SAVE_KEY); if (prev && deserialize(prev)) localStorage.setItem(SAVE_KEY + '.bak', prev); localStorage.setItem(SAVE_KEY, serialize(G())); }
   catch (e) { if (!S.saveWarned) { S.saveWarned = true; toast('存檔失敗：瀏覽器儲存空間不足或被停用', '#f2665e'); } }
 }
-function readSave() { try { for (const k of [SAVE_KEY, SAVE_KEY + '.bak']) { const g = deserialize(localStorage.getItem(k)); if (g) return { g, bak: k !== SAVE_KEY }; } } catch (e) { } return null; }
+function readSave() { for (const k of [SAVE_KEY, SAVE_KEY + '.bak']) { try { const g = deserialize(localStorage.getItem(k)); if (g) return { g, bak: k !== SAVE_KEY }; } catch (e) { /* 這份壞了就試下一份 */ } } return null; }
 function hasSave() { return !!readSave(); }
-function loadSave() { const r = readSave(); if (!r) { toast('找不到可讀取的存檔，請開始新的旅程', '#f2665e'); return false; } S.game = r.g; if (r.bak) toast('主存檔損壞，已改用上一份備份', '#f7c948'); return true; }
+function loadSave() { const r = readSave(); if (!r) { toast('找不到可讀取的存檔，請開始新的旅程', '#f2665e'); return false; } S.game = r.g; S.resumeEnd = CHAPTERS.filter(c => r.g.flags['endPending' + c.n] && !r.g.flags[c.clearFlag]); if (r.bak) toast('主存檔損壞，已改用上一份備份', '#f7c948'); return true; }
 
 // ═══════════════ 系統通知（叮！）═══════════════
 function toast(text, color) { S.toasts.push({ text, color: color || '#f7c948', t: 0 }); SFX.ding(); }
@@ -69,7 +69,7 @@ function handleCompleted(res) {
     const bc = CHAPTERS.find(c => c.boss && (AREAS[c.boss.area].boss || {}).unlock === rw.unlock);
     if (bc) { if (bc.boss.unlockStory) deferStory(bc.boss.unlockStory); else if (bc.boss.unlockToast) toast(bc.boss.unlockToast, '#f2665e'); }
     const ec = CHAPTERS.find(c => c.last === id);
-    if (ec) deferStory(ec.ending, () => chapterCleared(ec));
+    if (ec) { setFlag('endPending' + ec.n); save(); deferStory(ec.ending, () => { setFlag('endPending' + ec.n, false); chapterCleared(ec); }); }   /* 結局播完前先記下「待播」，中途關閉重開仍會補播 */
   }
 }
 function quest(ev) { handleCompleted(notify(G(), ev)); }
@@ -113,6 +113,8 @@ function toTown() { toHub(S.area ? areaHub(S.area) : (HUBS[G() && G().location] 
 function toHub(id) {
   if (!G()) return; if (!HUBS[id] || !chOpen(chOfHub(id))) id = 'town';
   prefetchChapter(chOfHub(id)); S.scene = 'town'; S.hub = id; S.area = null; S.game = { ...G(), location: id }; playBGM('town'); save();
+  // 讀檔後補播：上次在結局對話播完前就關閉的章節結局
+  if (S.resumeEnd) { const L = S.resumeEnd; S.resumeEnd = null; for (const c of L) queueStory(c.ending, () => { setFlag('endPending' + c.n, false); chapterCleared(c); }); }
   // 舊存檔補播：已開放但還沒看過開場的章節
   for (const c of CHAPTERS) if (c.intro && chOpen(c) && !G().flags[c.introSeen]) { setFlag(c.introSeen); queueStory(c.intro); }
   const hc = chOfHub(id); if (hc.hubFirst && !G().flags[hc.hubSeen]) { setFlag(hc.hubSeen); queueStory(hc.hubFirst); }
@@ -173,7 +175,7 @@ function act(action) {
   const r = resolveTurn(b.bs, action, rng);
   if (r.invalid) { b.msg = (r.events[0] && r.events[0].text) || '現在不能這麼做'; return; }
   if (action.type === 'switch') b.needSwitch = false;
-  if (action.type === 'catch' || action.type === 'item') S.game = consumeItem(G(), action.item, 1);
+  if (action.type === 'catch' || action.type === 'item') { S.game = consumeItem(G(), action.item, 1); save(); }   /* 用掉的道具立刻存檔，中途關閉不能靠重開退款 */
   b.next = r.state; b.q = r.events.slice(); b.menu = 'main'; b.prevActive = prevActive; nextEvent();
 }
 function nextEvent() {
@@ -235,6 +237,18 @@ function finishTurn() {
   if (b.needSwitch) { b.menu = 'switch'; b.msg = '選擇下一隻上場的妖靈'; }
   else b.msg = '要怎麼做？';
 }
+/* 戰鬥經驗：場上的妖靈拿全額，其餘還活著的隊員分到一半（讓後備隊員也能練起來） */
+function grantXp(act, xp, lines) {
+  const uids = G().party.filter(m => m.hp > 0 || m.uid === act.uid).map(m => m.uid);
+  for (const uid of uids) {
+    const i = G().party.findIndex(m => m.uid === uid); if (i < 0) continue;
+    const gain = uid === act.uid ? xp : Math.max(1, Math.floor(xp / 2));
+    const before = G().party[i], r = gainXp(before, gain, levelCap(hero())), party = G().party.slice();
+    party[i] = { ...r.mon, hp: Math.min(maxHp(r.mon), before.hp + Math.max(0, maxHp(r.mon) - maxHp(before))) };   /* 升級補回的血量依宿主境界倍率計算 */
+    S.game = { ...G(), party };
+    if (r.levelsGained) lines.push(mname(r.mon) + ' 升到 Lv.' + r.mon.level + '！');
+  }
+}
 function battleOver(result) {
   const b = B(); const ev = b.endEv || {}; let lines = [];
   // 把戰鬥中的血量寫回隊伍
@@ -243,8 +257,7 @@ function battleOver(result) {
   const foe = b.bs.foe.mon;
   if (result === 'win') {
     const act = allyMon(), xp = ev.xp || Math.round(MONSTERS[foe.species].xpYield * foe.level / 4), cult = ev.cultivation || foe.level * 4, stones = foe.level * 3 + (b.isBoss ? 120 : 0);
-    const i = G().party.findIndex(m => m.uid === act.uid);
-    if (i >= 0) { const before = G().party[i], r = gainXp(before, xp, levelCap(hero())); const party = G().party.slice(); party[i] = { ...r.mon, hp: Math.min(maxHp(r.mon), before.hp + Math.max(0, maxHp(r.mon) - maxHp(before))) };   /* 升級補回的血量依宿主境界倍率計算 */ S.game = { ...G(), party }; if (r.levelsGained) lines.push(mname(r.mon) + ' 升到 Lv.' + r.mon.level + '！'); }
+    grantXp(act, xp, lines);
     S.game = { ...G(), hero: { ...hero(), stones: hero().stones + stones } };
     lines.unshift('經驗 +' + xp, '修為 +' + cult, '靈石 +' + stones);
     gainCultivation(cult); quest({ type: 'defeat' });
@@ -255,6 +268,8 @@ function battleOver(result) {
     S.game = addMonster({ ...G(), nextUid: G().nextUid + 1 }, mon); S.game = markDex(G(), foe.species, true);
     const inParty = G().party.some(m => m.uid === mon.uid);
     lines.push(MONSTERS[foe.species].name + ' 收進了萬靈錄！', inParty ? '已加入隊伍' : '隊伍已滿，送進靈寵袋');
+    const cxp = Math.max(1, Math.round(MONSTERS[foe.species].xpYield * foe.level / 4)), ccult = Math.round(foe.level * 2);
+    grantXp(allyMon(), cxp, lines); gainCultivation(ccult); lines.unshift('經驗 +' + cxp, '修為 +' + ccult);
     quest({ type: 'catch' }); quest({ type: 'catchKinds' }); quest({ type: 'party' });
     if (first) { setFlag('firstCatch'); b.after = () => queueStory('first_catch'); }
     b.result = { title: '收服成功！', lines, color: '#9fe6ff' };
@@ -341,7 +356,7 @@ function navBar() {
   items.forEach(([id, label], i) => { const [, , c, d] = items[i]; button('nav_' + id, 24 + i * 262, y, 246, 160, { color: c, dark: d, label, size: 48, rad: 44, badge: id === 'quest' && canBreakthrough(hero(), G().items), onClick: () => openSheet(id) }); });
 }
 function openSheet(id) { S.sheet = id; S.sheetT = 0; S.sel = null; if (id === 'fuse') S.fuse = { a: null, b: null, anim: 0, result: null }; }
-function closeSheet() { S.sheet = null; S.sel = null; }
+function closeSheet() { S.sheet = null; S.sel = null; S.dexSel = null; }
 
 // ═══════════════ 繪製：各場景 ═══════════════
 function drawLoading() {
@@ -617,11 +632,29 @@ function pager(key, list, perPage, y) {
   }
   return list.slice(S[key] * perPage, S[key] * perPage + perPage);
 }
+function dexDetail(X) {
+  const id = S.dexSel, M = MONSTERS[id], g = G(), c = !!g.dex.caught[id], top = X.top + 10;
+  panel(60, top, 960, X.bot - top - 130, 40);
+  sprite(M.img, 300, top + 330, 380, { shadow: false, tint: c ? null : 'brightness(0) opacity(.45)' });
+  elemBadge(M.element, 700, top + 80, 40);
+  txt(M.name, 780, top + 80, 60, { align: 'left', serif: true, fill: INK, stroke: null });
+  const tag = M.boss ? '首領（只能淨化，無法收服）' : M.fusionOnly ? '只能在煉妖鼎煉成' : (c ? '已收服' : '尚未收服');
+  txt(tag, 700, top + 150, 34, { align: 'left', fill: '#a0611e', stroke: null });
+  const rows = [], where = Object.entries(AREAS).filter(([, a]) => (a.table || []).some(t => t[0] === id)).map(([k]) => AREAS[k].name);
+  if (where.length) rows.push('出沒：' + where.join('、'));
+  const rec = RECIPES.filter(r => r.result === id).map(r => (MONSTERS[r.a] ? MONSTERS[r.a].name : r.a) + ' ＋ ' + (MONSTERS[r.b] ? MONSTERS[r.b].name : r.b));
+  if (rec.length && g.dex.caught[id]) rows.push('古方：' + rec.join('、'));
+  rows.push('體力 ' + M.base.hp + '　攻擊 ' + M.base.atk + '　防禦 ' + M.base.def + '　速度 ' + M.base.spd + '（Lv.1 基礎值）');
+  rows.push('招式：' + M.skills.map(k => { const sk = SKILLS[k]; return sk.name + (sk.power ? '（威力 ' + sk.power + '）' : '（輔助）'); }).join('、'));
+  let y = top + 560; for (const t of [M.desc || '', ...rows]) for (const l of wrap(t, 860, 34)) { txt(l, 100, y, 34, { align: 'left', fill: INK, stroke: null }); y += 46; if (y > X.bot - 200) break; }
+  button('dex_close', 340, X.bot - 110, 400, 96, { layer: 1, color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { S.dexSel = null; } });
+}
 function sheetDex(X) {
   // 分頁：每頁 12 隻（3×4），依章節順序；只有見過的才會下載圖片
-  const ids = Object.keys(MONSTERS), g = G(), cols = 3, per = 12, pages = Math.ceil(ids.length / per), seen = Object.keys(g.dex.seen).length, caught = Object.keys(g.dex.caught).length;
+  const ids = Object.keys(MONSTERS), g = G(), cols = 3, per = 12, pages = Math.ceil(ids.length / per), seen = Object.keys(g.dex.seen).length, tame = ids.filter(i => !MONSTERS[i].boss), caught = tame.filter(i => g.dex.caught[i]).length;
+  if (S.dexSel) return dexDetail(X);
   S.dexPage = clamp(S.dexPage || 0, 0, pages - 1);
-  txt('已見 ' + seen + '　已收服 ' + caught + '　共 ' + ids.length, 540, X.top, 36, { fill: '#7a6a50', stroke: null });
+  txt('已見 ' + seen + '　已收服 ' + caught + ' / ' + tame.length + '（首領只能淨化）　點妖靈看詳情', 540, X.top, 36, { fill: '#7a6a50', stroke: null });
   const navY = X.bot - 110, gap = 14, w = 300, h = Math.min(260, (navY - X.top - 50 - gap * 3) / 4);
   ids.slice(S.dexPage * per, S.dexPage * per + per).forEach((id, i) => {
     const M = MONSTERS[id], x = 75 + (i % cols) * (w + 15), y = X.top + 40 + ((i / cols) | 0) * (h + gap), s = g.dex.seen[id], c = g.dex.caught[id];
@@ -630,6 +663,7 @@ function sheetDex(X) {
     txt(s ? M.name : '？？？', x + w / 2, y + h - h * .14, Math.min(34, h * .14), { serif: true, fill: INK, stroke: null });
     if (M.fusionOnly) txt('鼎', x + 30, y + 34, 30, { fill: '#d0402e', stroke: null }); if (M.boss) txt('王', x + 30, y + 34, 30, { fill: '#7a2bd0', stroke: null });
     elemBadge(M.element, x + w - 34, y + 34, 22);
+    if (s) UI.btns.push({ id: 'dx_' + id, x, y, w, h, layer: 1, onClick: () => { S.dexSel = id; } });
   });
   button('dex_prev', 70, navY, 280, 96, { layer: 1, color: '#9fd6ff', dark: '#4f94c9', label: '上一頁', size: 36, disabled: S.dexPage <= 0, onClick: () => { S.dexPage--; } });
   txt((S.dexPage + 1) + ' / ' + pages, 540, navY + 44, 40, { fill: INK, stroke: null });
@@ -691,18 +725,28 @@ function sheetQuest(X) {
   txt('宿主：' + h.name, 280, y + 50, 40, { align: 'left', fill: '#ffe9a8', stroke: null });
   txt('境界：' + r.name + '　（妖靈加成 ×' + r.bonus + '，等級上限 ' + r.levelCap + '）', 280, y + 105, 30, { align: 'left', fill: '#fff', stroke: null });
   bar(280, y + 140, 700, 34, r.xpToNext === Infinity ? 1 : h.cultivation / r.xpToNext, '#b28cff', '#7a58e0'); txt(r.xpToNext === Infinity ? '圓滿' : '修為 ' + h.cultivation + ' / ' + r.xpToNext, 630, y + 158, 24, { lw: 6 });
-  txt('萬靈錄 ' + Object.keys(g.dex.caught).length + '/' + Object.keys(MONSTERS).length + '　靈石 ' + h.stones, 280, y + 210, 30, { align: 'left', fill: '#9fe6ff', stroke: null });
+  txt('萬靈錄 ' + tameIds().filter(i => g.dex.caught[i]).length + '/' + tameIds().length + '　靈石 ' + h.stones, 280, y + 210, 30, { align: 'left', fill: '#9fe6ff', stroke: null });
   y += 270;
   if (canBreakthrough(h, g.items)) { button('brk', 190, y, 700, 150, { layer: 1, color: '#ffd36a', dark: '#c98a1e', label: '服下' + ((ITEMS[breakthroughItem(h)] || {}).name || '丹藥') + '・突破！', size: 50, pulse: true, onClick: doBreakthrough }); y += 170; }
   txt('宿主任務', 80, y + 20, 36, { align: 'left', fill: '#7a6a50', stroke: null }); y += 50;
   for (const id of g.quests.active) {
     const q = QUESTS[id]; if (!q || y > X.bot - 130) continue;
-    rr(60, y, 960, 130, 28); ctx.fillStyle = q.kind === 'main' ? '#fff3d6' : '#f1f6ff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    const hint = q.goal.type === 'catchKinds' ? missingHint() : '', rh = hint ? 175 : 130;
+    if (y > X.bot - rh) continue;
+    rr(60, y, 960, rh, 28); ctx.fillStyle = q.kind === 'main' ? '#fff3d6' : '#f1f6ff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    if (hint) txt(hint, 90, y + 144, 26, { align: 'left', fill: '#a0611e', stroke: null });
     txt((q.kind === 'main' ? '【主線】' : '【支線】') + q.title, 90, y + 42, 38, { align: 'left', fill: q.kind === 'main' ? '#c9522a' : '#3a6ad0', stroke: null });
     txt(q.desc + progressText(q), 90, y + 92, 30, { align: 'left', fill: INK, stroke: null, weight: '700' });
-    y += 145;
+    y += rh + 15;
   }
   txt('已完成 ' + Object.keys(g.quests.done).length + ' 個任務', 540, Math.min(y + 20, X.bot - 10), 30, { fill: '#7a6a50', stroke: null });
+}
+const tameIds = () => Object.keys(MONSTERS).filter(i => !MONSTERS[i].boss);
+/* 收服種數任務的提示：列出還沒收服、目前已開放區域遇得到的妖靈 */
+function missingHint() {
+  const g = G(), miss = [];
+  for (const [aid, a] of Object.entries(AREAS)) { if (!areaOpen(aid)) continue; for (const t of a.table || []) if (!g.dex.caught[t[0]] && !MONSTERS[t[0]].fusionOnly && !miss.includes(t[0])) miss.push(t[0]); }
+  return miss.length ? '還沒收服：' + miss.slice(0, 4).map(i => MONSTERS[i].name).join('、') + (miss.length > 4 ? ' 等' + miss.length + '種' : '') : '';
 }
 function progressText(q) {
   const g = G(), t = q.goal.type; let cur;

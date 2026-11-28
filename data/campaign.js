@@ -164,14 +164,14 @@ export const CAMPAIGN = {
    "name": "蝕鏡龜",
    "element": "water",
    "base": {
-    "hp": 218,
-    "atk": 17.3,
+    "hp": 271,
+    "atk": 19.3,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 15.6,
-    "atk": 3.47,
+    "hp": 19.4,
+    "atk": 3.86,
     "def": 2.5,
     "spd": 1.9
    },
@@ -349,14 +349,14 @@ export const CAMPAIGN = {
    "name": "蝕燈獅",
    "element": "fire",
    "base": {
-    "hp": 254,
-    "atk": 18.3,
+    "hp": 295,
+    "atk": 19.7,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 17.3,
-    "atk": 3.65,
+    "hp": 20.1,
+    "atk": 3.94,
     "def": 2.5,
     "spd": 1.9
    },
@@ -534,14 +534,14 @@ export const CAMPAIGN = {
    "name": "蝕卷藤",
    "element": "wood",
    "base": {
-    "hp": 302,
-    "atk": 19.5,
+    "hp": 331,
+    "atk": 20.4,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 19.7,
-    "atk": 3.9,
+    "hp": 21.6,
+    "atk": 4.08,
     "def": 2.5,
     "spd": 1.9
    },
@@ -719,14 +719,14 @@ export const CAMPAIGN = {
    "name": "蝕笛鷹",
    "element": "metal",
    "base": {
-    "hp": 331,
-    "atk": 20,
+    "hp": 364,
+    "atk": 20.9,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 20.7,
-    "atk": 3.99,
+    "hp": 22.7,
+    "atk": 4.18,
     "def": 2.5,
     "spd": 1.9
    },
@@ -904,14 +904,14 @@ export const CAMPAIGN = {
    "name": "蝕岩獒",
    "element": "earth",
    "base": {
-    "hp": 349,
-    "atk": 20.1,
+    "hp": 383,
+    "atk": 21,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 20.9,
-    "atk": 4.02,
+    "hp": 23,
+    "atk": 4.21,
     "def": 2.5,
     "spd": 1.9
    },
@@ -1089,14 +1089,14 @@ export const CAMPAIGN = {
    "name": "蝕根衛",
    "element": "wood",
    "base": {
-    "hp": 375,
-    "atk": 20.4,
+    "hp": 411,
+    "atk": 21.4,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 21.6,
-    "atk": 4.08,
+    "hp": 23.7,
+    "atk": 4.28,
     "def": 2.5,
     "spd": 1.9
    },
@@ -1274,14 +1274,14 @@ export const CAMPAIGN = {
    "name": "影潮鯨",
    "element": "water",
    "base": {
-    "hp": 410,
-    "atk": 20.9,
+    "hp": 447,
+    "atk": 21.9,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 22.8,
-    "atk": 4.19,
+    "hp": 24.9,
+    "atk": 4.38,
     "def": 2.5,
     "spd": 1.9
    },
@@ -1459,14 +1459,14 @@ export const CAMPAIGN = {
    "name": "黑霧之核",
    "element": "fire",
    "base": {
-    "hp": 441,
-    "atk": 21.3,
+    "hp": 485,
+    "atk": 22.4,
     "def": 16,
     "spd": 13
    },
    "growth": {
-    "hp": 23.6,
-    "atk": 4.27,
+    "hp": 26,
+    "atk": 4.47,
     "def": 2.5,
     "spd": 1.9
    },

@@ -1,5 +1,5 @@
 // Service Worker：預先快取全部遊戲檔，離線可玩。版本號由 tools/build_assets.py 依檔案內容雜湊產生，內容一改就換新快取。
-const CACHE = 'lingxu-9e906370b3';
+const CACHE = 'lingxu-62ac8f4268';
 const FILES = [
  "./",
  "index.html",

@@ -16,7 +16,12 @@ export function addCultivation(hero, amount) {
     h.realm += 1;
     events.push({ t: 'levelUp', realm: h.realm });
   }
-  if (gateOf(h.realm)) h.cultivation = Math.min(h.cultivation, REALMS[h.realm].xpToNext);
+  if (gateOf(h.realm)) {
+    // 關卡境界停在上限；溢出的修為暫存，突破後帶到下一境界（上限為下一境界所需的一半，避免一口氣連跳）
+    const cap = REALMS[h.realm].xpToNext, extra = Math.max(0, h.cultivation - cap);
+    h.cultivation = Math.min(h.cultivation, cap);
+    if (extra) h.overflow = Math.min((h.overflow || 0) + extra, Math.floor((REALMS[h.realm + 1]?.xpToNext || 0) / 2));
+  }
   return { hero: h, events };
 }
 
@@ -30,5 +35,5 @@ export function canBreakthrough(hero, items) {
 export function breakthrough(hero, items) {
   if (!canBreakthrough(hero, items)) return { hero: { ...hero }, items: { ...items } };
   const g = gateOf(hero.realm);
-  return { hero: { ...hero, realm: hero.realm + 1, cultivation: 0 }, items: { ...items, [g]: items[g] - 1 } };
+  return { hero: { ...hero, realm: hero.realm + 1, cultivation: hero.overflow || 0, overflow: 0 }, items: { ...items, [g]: items[g] - 1 } };
 }

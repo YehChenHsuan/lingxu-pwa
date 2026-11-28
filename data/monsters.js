@@ -30,8 +30,8 @@ export const MONSTERS = {
   skywhale:   { id: 'skywhale', name: '浮空雲鯨', element: 'water', base: { hp: 72, atk: 16, def: 15, spd: 11 }, growth: GF, skills: ['cloudTide', 'photo'], catchRate: 0, xpYield: 48, fusionOnly: true, desc: '背著一整片雲海遨遊的小鯨，雲舟都靠牠引路。', img: 'skywhale' },
   sandscorp:  { id: 'sandscorp', name: '赤砂蠍', element: 'earth', base: { hp: 64, atk: 18, def: 16, spd: 12 }, growth: GF, skills: ['drumQuake', 'emberDash'], catchRate: 0, xpYield: 48, fusionOnly: true, desc: '甲殼裡封著火星，尾刺一揮捲起赤色沙暴。', img: 'sandscorp' },
   // ── 首領 ──
-  blightroc:  { id: 'blightroc', name: '蝕羽鵬', element: 'metal', base: { hp: 210, atk: 17, def: 16, spd: 13 }, growth: { hp: 15, atk: 3.4, def: 2.4, spd: 1.8 }, skills: ['ironGale', 'miasma'], catchRate: 0, xpYield: 160, boss: true, desc: '守護浮陸航道的大鵬，羽毛被黑霧染成鐵灰色。', img: 'blightroc' },
-  blightjiao: { id: 'blightjiao', name: '蝕心蛟', element: 'water', base: { hp: 120, atk: 15, def: 14, spd: 10 }, growth: { hp: 9, atk: 2.4, def: 2.2, spd: 1.6 }, skills: ['blightWave', 'miasma'], catchRate: 0, xpYield: 120, boss: true, desc: '被蝕心黑霧侵染的寒潭守護靈，眼中只剩痛苦。', img: 'blightjiao' },
+  blightroc:  { id: 'blightroc', name: '蝕羽鵬', element: 'metal', base: { hp: 226, atk: 18.3, def: 16, spd: 13 }, growth: { hp: 15, atk: 3.4, def: 2.4, spd: 1.8 }, skills: ['ironGale', 'miasma'], catchRate: 0, xpYield: 160, boss: true, desc: '守護浮陸航道的大鵬，羽毛被黑霧染成鐵灰色。', img: 'blightroc' },
+  blightjiao: { id: 'blightjiao', name: '蝕心蛟', element: 'water', base: { hp: 134, atk: 16.5, def: 14, spd: 10 }, growth: { hp: 9, atk: 2.4, def: 2.2, spd: 1.6 }, skills: ['blightWave', 'miasma'], catchRate: 0, xpYield: 120, boss: true, desc: '被蝕心黑霧侵染的寒潭守護靈，眼中只剩痛苦。', img: 'blightjiao' },
 };
 import { CAMPAIGN } from './campaign.js';
 Object.assign(MONSTERS, CAMPAIGN.MONSTERS);   // 第三～十回

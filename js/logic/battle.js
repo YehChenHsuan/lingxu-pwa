@@ -58,11 +58,21 @@ export function startBattle({ party, enemy, realmBonus = 1, isBoss = false, canF
 }
 
 // 簡單 AI：有剋制技優先，否則威力最大
-export function enemyAction(state, rng) { // eslint-disable-line no-unused-vars
+export function enemyAction(state, rng) {
   const foe = state.foe.mon;
   const target = MONSTERS[state.ally.party[state.ally.active].species].element;
   const list = MONSTERS[foe.species].skills.map((id) => SKILLS[id]);
   const dmg = list.filter((s) => s.power > 0);
+  // 偶爾（約 25%）使用有用的輔助招：血量低時回復、自身強化未滿階、對手防禦還沒被壓到最低
+  const ally = state.ally.party[state.ally.active];
+  const useful = list.filter((s) => {
+    if (s.power > 0 || !s.effect) return false;
+    const e = s.effect;
+    if (e.type === 'heal') return foe.hp < stats(foe, 1).hp * .55;
+    if (e.type === 'defDown') return (ally.buffs.def || 0) > -2;
+    return (foe.buffs[e.type.replace(/Up$/, '')] || 0) < 2;
+  });
+  if (useful.length && dmg.length && rng() >= .75) return { type: 'skill', skill: useful[0].id };
   const pool = dmg.length ? dmg : list;
   const supers = pool.filter((s) => BEATS[s.element] === target);
   const best = (arr) => arr.reduce((a, b) => (b.power > a.power ? b : a));

@@ -245,6 +245,37 @@ test('enemyAction：剋制技優先', () => {
   assert.equal(enemyAction(boss, () => 0).skill, 'blightWave');
 });
 
+test('enemyAction：偶爾使用有用的輔助招，且只在合理時機', () => {
+  const foe = createMonster('moss', 8, 1); foe.hp = 5;   // photo（回復）：血量低時才會用
+  const st = startBattle({ party: [createMonster('bellfinch', 8, 2)], enemy: foe });
+  assert.equal(enemyAction(st, () => 0.9).skill, 'photo');        // 骰到輔助、血量低 → 回復
+  assert.equal(enemyAction(st, () => 0.1).skill, 'vine');         // 沒骰到 → 照常攻擊
+  const full = startBattle({ party: [createMonster('bellfinch', 8, 2)], enemy: createMonster('moss', 8, 3) });
+  assert.equal(enemyAction(full, () => 0.9).skill, 'vine');       // 血量滿了不浪費回合回復
+});
+test('古方煉妖：等級不低於材料中較高者；一般合成維持平均＋2', () => {
+  const r = RECIPES[0], a = createMonster(r.a, 30, 1), b = createMonster(r.b, 4, 2);
+  assert.equal(fusionResult(a, b).level, 30);
+  assert.equal(fusionResult(a, b).recipe, true);
+});
+test('境界：關卡境界溢出的修為突破後帶到下一境界', () => {
+  const gi = REALMS.findIndex((x) => x.gate), h = { realm: gi, cultivation: 0, stones: 0 };
+  const r = addCultivation(h, REALMS[gi].xpToNext + 100);
+  assert.equal(r.hero.cultivation, REALMS[gi].xpToNext);
+  assert.ok(r.hero.overflow > 0 && r.hero.overflow <= 100);
+  const b = breakthrough(r.hero, { [REALMS[gi].gate]: 1 });
+  assert.equal(b.hero.realm, gi + 1); assert.equal(b.hero.cultivation, r.hero.overflow); assert.equal(b.hero.overflow, 0);
+});
+test('存檔：空隊伍拒絕、缺巢狀欄位不拋例外', () => {
+  const g = newGame('測'); const ok = { ...g, party: [createMonster('moss', 5, 1)], nextUid: 2 };
+  const J = (x) => JSON.parse(JSON.stringify(x));
+  assert.equal(deserialize(serialize({ ...ok, party: [], bag: [] })), null);
+  const rescued = deserialize(serialize({ ...ok, party: [], bag: [createMonster('moss', 5, 1)] }));
+  assert.equal(rescued.party.length, 1);
+  const noDone = J(ok); delete noDone.quests.done; delete noDone.flags;
+  assert.ok(deserialize(JSON.stringify(noDone)));
+});
+
 console.log('== 任務 / 探索 ==');
 test('quests：鏈式、自動領獎、unlock、狀態型', () => {
   let g = gameWith(['moss', 4], ['pebble', 4]);
