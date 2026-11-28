@@ -13,6 +13,18 @@
 | 設計檢查 | lead | gamedev `router`、`multi-model-team`、`game-art-imagegen`、`rpg`、`save-systems` | — | 依 save-systems 補上 .bak 備份與損壞回退；RPG 擊倒回合、等級分區、升級補血規則符合建議 | 完成 |
 | 驗收 | lead | 瀏覽器實測 | — | 自動通關機器人 3 次通關、真實觸控點擊全流程、離線重新載入、壞存檔回退 | 完成 |
 
+## 第二回／正式版（2026-11-28 下午）
+
+| 任務 | 擔任角色 | 引擎／模型 | 產出 | 狀態 |
+|---|---|---|---|---|
+| 第二回資料、存檔 v2 遷移、分層選單 UX、探索捲動動畫、整合與實測 | 主控 | Claude Opus 5.5 | `data/*`、`js/main.js`、`js/logic/*`、`tools/test_ch2.mjs`、存檔樣本 | 完成 |
+| 第二回劇本（14 場景） | 編劇 | Claude Sonnet 子代理 | `data/story2.js` | 完成 |
+| 新角色與妖靈 8 張 | 角色美術 | Codex gpt-image（sprite-gen，native alpha） | `assets/raw/` | 完成 |
+| 新場景 2 張、探索全景 3 張 | 場景美術 | Antigravity gemini-3.8-flash-medium／gemini-4-argon-medium | `assets/raw/` | 完成（棧道全景首次失敗，換模型重生） |
+| 連續動作圖試點（焰尾狸） | 動畫 | Codex sprite-gen（compose-atlas、inspect） | `assets/anim/emberkit/` | 通過驗收 |
+| 連續動作圖批次（17 隻） | 動畫 | Codex gpt-image 經本機 sprite-gen（`tools/anim_batch.py`：橫條圖→依透明間隙切格→腳底對齊） | `assets/anim/<物種>/` → `assets/img/anim_*.webp` | 完成；Codex 工作環境內 CLI 未登入，三個 Codex 代理批次改由本機流程完成 |
+| 第二回與存檔遷移審查 | 審查員 | Codex（read-only） | `artifacts/reports/review-ch2-codex.md` | 3 項，全部修正 |
+
 ## 學到的事（下次照做）
 - Codex sprite-gen 附參考圖時預設改用洋紅去背，會把整張圖去光；要加 `--alpha-mode native`（已寫進 `tools/art_batch.py`）。
 - Windows 主控台是 cp950，Python 批次腳本印出含特殊字元的路徑會崩潰；背景執行一律加 `PYTHONIOENCODING=utf-8`。

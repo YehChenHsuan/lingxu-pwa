@@ -1,0 +1,3 @@
+我依專案中的 [批次 1](</C:/Users/LENOVO/Downloads/消耗token專題/lingxu/artifacts/briefs/walk-batch-1.md>)、[批次 2](</C:/Users/LENOVO/Downloads/消耗token專題/lingxu/artifacts/briefs/walk-batch-2.md>)、[批次 3](</C:/Users/LENOVO/Downloads/消耗token專題/lingxu/artifacts/briefs/walk-batch-3.md>) 接續製作，但 `sprite-gen` 工作流程檢查因 Codex CLI 未登入而回報 **blocked**；我也確認 `.CMD login status` 顯示 `Not logged in`。
+
+因此目前沒有生成動畫，也沒有修改任何檔案。登入 Codex CLI 後才能繼續這些批次。
