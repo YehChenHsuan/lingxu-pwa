@@ -21,7 +21,7 @@ export function resize() {
   try { const cs = getComputedStyle(document.getElementById('safe')); st = parseFloat(cs.paddingTop) || 0; sb = parseFloat(cs.paddingBottom) || 0; sl = parseFloat(cs.paddingLeft) || 0; sr = parseFloat(cs.paddingRight) || 0; } catch (e) { }
   const aw = Math.max(1, V.W - sl - sr), ah = Math.max(1, V.H - st - sb);
   // 寬度優先：手機比例比 9:16 更細長時，多出來的高度往上下延伸（V.y0/V.y1），版面以 0..1920 為安全區
-  V.S = Math.min(aw / V.VW, ah / (V.VH * .86));
+  V.S = Math.min(aw / V.VW, ah / V.VH);   // 完整 1080×1920 一定放得下；更細長的手機上下多出的空間由 V.top/V.bot 使用
   V.ox = sl + (aw - V.VW * V.S) / 2; V.oy = st + (ah - V.VH * V.S) / 2;
   V.x0 = -V.ox / V.S; V.y0 = -V.oy / V.S; V.x1 = (V.W - V.ox) / V.S; V.y1 = (V.H - V.oy) / V.S;
   V.top = Math.max(0, V.y0 + st / V.S); V.bot = Math.min(V.VH, V.y1 - sb / V.S);   // 實際可見的安全範圍
@@ -102,7 +102,7 @@ export function button(id, x, y, w, h, o = {}) {
   if (o.badge) { ctx.fillStyle = '#f2665e'; ctx.beginPath(); ctx.arc(w - 14, off + 14, 22, 0, TAU); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); txt('!', w - 14, off + 15, 30, { stroke: null }); }
   ctx.restore();
 }
-export function hitTest(x, y) { let best = null; for (const b of UI.prev) if (b.layer === UI.layer && x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 10 && y <= b.y + b.h + 10) best = b; return best; }
+export function hitTest(x, y) { let best = null; for (const b of UI.prev) if ((b.layer === UI.layer || b.layer === 9) && x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 10 && y <= b.y + b.h + 10) best = b; return best; }
 
 // ─────────── 粒子與畫面震動 ───────────
 export const FX = { parts: [], rings: [], pops: [], trauma: 0, flash: 0, flashColor: '#fff', st: 0 };

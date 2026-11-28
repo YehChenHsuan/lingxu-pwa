@@ -392,30 +392,31 @@ function drawBattle() {
   ctx.restore();
   // 資訊面板
   const fs = stats(foe, 1); infoCard(40, Math.max(V.top + 30, 60), foe, fs.hp, b.disp.foe, false);
-  if (am) { const as = stats(am, bs.realmBonus || bonus()); infoCard(520, 1320, am, as.hp, b.disp.ally, true); }
+  // 版面從畫面實際底部往上排（9:16 手機、電腦視窗都不會被切）
+  const BOT = Math.min(V.bot, 1920) - 24, y2L = BOT - 120, cyL = y2L - 160, myL = cyL - 165;
+  if (am) { const as = stats(am, bs.realmBonus || bonus()); infoCard(520, myL - 175, am, as.hp, b.disp.ally, true); }
   // 訊息框
-  const my = 1500; panel(30, my, 1020, 150, 36); wrap(b.msg || '', 940, 40).slice(0, 2).forEach((l, i) => txt(l, 70, my + 52 + i * 50, 40, { align: 'left', fill: INK, stroke: null, weight: '700' }));
+  const my = myL; panel(30, my, 1020, 150, 36); wrap(b.msg || '', 940, 40).slice(0, 2).forEach((l, i) => txt(l, 70, my + 52 + i * 50, 40, { align: 'left', fill: INK, stroke: null, weight: '700' }));
   if (b.result) return;
   const busy = !!(b.cur || b.q.length);
-  const cy = my + 175;
+  const cy = cyL;
   if (b.menu === 'main' && !busy && !b.needSwitch) {
     const sk = MONSTERS[am.species].skills;
     sk.forEach((id, i) => { const s = SKILLS[id], eff = BEATS[s.element] === foe.element ? '剋制！' : BEATS[foe.element] === s.element ? '被剋' : ''; button('sk' + i, 30 + i * 515, cy, 505, 150, { color: ELEMENT_COLOR[s.element], dark: '#2b3a55', label: s.name, sub: (s.power ? '威力 ' + s.power : '輔助') + '・' + ELEMENT_NAME[s.element] + (eff ? '・' + eff : ''), subColor: eff === '剋制！' ? '#fff27a' : '#fff8dc', size: 50, pulse: eff === '剋制！', onClick: () => act({ type: 'skill', skill: id }) }); });
-    const y2 = cy + 165;
+    const y2 = y2L;
     button('b_item', 30, y2, 245, 120, { color: '#9ff0b8', dark: '#3fa56a', label: '丹藥', size: 42, onClick: () => { b.menu = 'item'; } });
     button('b_catch', 285, y2, 245, 120, { color: '#ffd36a', dark: '#c98a1e', label: '收服', size: 42, disabled: b.isBoss, onDisabled: () => { b.msg = '首領無法收服！'; }, onClick: () => { b.menu = 'catch'; } });
     button('b_switch', 540, y2, 245, 120, { color: '#9fd6ff', dark: '#4f94c9', label: '換將', size: 42, disabled: bs.ally.party.filter(m => m.hp > 0).length < 2, onClick: () => { b.menu = 'switch'; } });
     button('b_flee', 795, y2, 255, 120, { color: '#e0e4ee', dark: '#8e94a8', label: '逃跑', size: 42, disabled: b.isBoss, onClick: () => act({ type: 'flee' }) });
   } else if (b.menu === 'catch' && !busy) {
-    [['tali', '#ffd36a'], ['tali_hi', '#ffb0d8']].forEach(([it, c], i) => { const n = G().items[it] || 0, ch = Math.round(catchChance(foe, ITEMS[it].value) * 100); button('c_' + it, 30 + i * 515, cy, 505, 150, { color: c, dark: '#c98a1e', label: ITEMS[it].name + ' ×' + n, sub: '成功率約 ' + ch + '%', size: 44, disabled: !n, onClick: () => act({ type: 'catch', item: it }) }); });
-    txt('血量越低越容易收服', 540, cy + 200, 36, { lw: 9 });
-    button('c_back', 340, cy + 250, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
+    [['tali', '#ffd36a'], ['tali_hi', '#ffb0d8']].forEach(([it, c], i) => { const n = G().items[it] || 0, ch = Math.round(catchChance(foe, ITEMS[it].value) * 100); button('c_' + it, 30 + i * 515, cy, 505, 150, { color: c, dark: '#c98a1e', label: ITEMS[it].name + ' ×' + n, sub: '成功率約 ' + ch + '%（血越少越高）', size: 44, disabled: !n, onClick: () => act({ type: 'catch', item: it }) }); });
+    button('c_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
   } else if (b.menu === 'item' && !busy) {
     [['heal_s', '#9ff0b8'], ['heal_l', '#7fe0c8']].forEach(([it, c], i) => { const n = G().items[it] || 0; button('i_' + it, 30 + i * 515, cy, 505, 150, { color: c, dark: '#3fa56a', label: ITEMS[it].name + ' ×' + n, sub: ITEMS[it].desc, size: 44, disabled: !n || b.disp.ally >= stats(am, bonus()).hp, onClick: () => act({ type: 'item', item: it, target: bs.ally.active }) }); });
-    button('i_back', 340, cy + 250, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
+    button('i_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
   } else if (b.menu === 'switch' && !busy) {
-    bs.ally.party.forEach((m, i) => { const mh = stats(m, bonus()).hp; button('sw' + i, 30 + i * 345, cy, 330, 220, { color: m.hp > 0 && i !== bs.ally.active ? '#fffaf0' : '#d5d9e5', dark: ELEMENT_COLOR[MONSTERS[m.species].element], disabled: m.hp <= 0 || i === bs.ally.active, rad: 36, onClick: () => { b.needSwitch = false; act({ type: 'switch', to: i }); }, content: (cx, cy2, w, h) => { sprite(MONSTERS[m.species].img, cx - 90, cy2 + 70, 140, { shadow: false }); txt(mname(m), cx + 50, cy2 - 50, 36, { fill: INK, stroke: null }); txt('Lv.' + m.level, cx + 50, cy2, 32, { fill: '#6a5a40', stroke: null }); bar(cx - 10, cy2 + 40, 140, 24, m.hp / mh, '#7be08f'); } }); });
-    if (!b.needSwitch) button('sw_back', 340, cy + 250, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
+    bs.ally.party.forEach((m, i) => { const mh = stats(m, bonus()).hp; button('sw' + i, 30 + i * 345, cy, 330, 150, { color: m.hp > 0 && i !== bs.ally.active ? '#fffaf0' : '#d5d9e5', dark: ELEMENT_COLOR[MONSTERS[m.species].element], disabled: m.hp <= 0 || i === bs.ally.active, rad: 36, onClick: () => { b.needSwitch = false; act({ type: 'switch', to: i }); }, content: (cx, cy2, w, h) => { sprite(MONSTERS[m.species].img, cx - 95, cy2 + 55, 110, { shadow: false }); txt(mname(m), cx + 50, cy2 - 38, 34, { fill: INK, stroke: null }); txt('Lv.' + m.level, cx + 50, cy2 + 2, 30, { fill: '#6a5a40', stroke: null }); bar(cx - 15, cy2 + 30, 140, 22, m.hp / mh, '#7be08f'); } }); });
+    if (!b.needSwitch) button('sw_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
   } else if (busy) { txt('▼', 1000, my + 120 + Math.sin(K.TIME * 6) * 6, 30, { fill: INK, stroke: null }); }
 }
 function infoCard(x, y, m, mh, hp, ally) {
@@ -429,11 +430,11 @@ function infoCard(x, y, m, mh, hp, ally) {
 function drawBattleResult() {
   const b = B(); if (!b || !b.result) return; const r = b.result;
   UI.layer = 2; ctx.fillStyle = 'rgba(15,20,40,.55)'; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
-  const h = 260 + r.lines.length * 64; panel(110, 640, 860, h, 50);
+  const h = 190 + r.lines.length * 64 + 170;   /* 標題帶 + 每行 64 + 按鈕區，按鈕永遠在文字下方 */ panel(110, 640, 860, h, 50);
   rr(110, 640, 860, 130, 50); ctx.save(); ctx.clip(); ctx.fillStyle = r.color; ctx.fillRect(110, 640, 860, 130); ctx.restore(); rr(110, 640, 860, h, 50); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
   txt(r.title, 540, 705, 76, { serif: true, lw: 16 });
   r.lines.forEach((l, i) => txt(l, 540, 820 + i * 64, 44, { fill: INK, stroke: null }));
-  button('res_ok', 340, 640 + h - 140, 400, 120, { layer: 2, color: '#ffd36a', dark: '#c98a1e', label: '繼續', size: 48, pulse: true, onClick: closeResult });
+  button('res_ok', 340, 640 + h - 150, 400, 120, { layer: 2, color: '#ffd36a', dark: '#c98a1e', label: '繼續', size: 48, pulse: true, onClick: closeResult });
 }
 
 // ═══════════════ 面板 ═══════════════
@@ -640,7 +641,9 @@ function step(now) {
   if (S.scene === 'battle') drawBattleResult();
   UI.layer = layer;
   drawSheet(); UI.layer = layer; drawDialog(); UI.layer = layer;
-  drawFX(); drawToasts(); drawTR();
+  drawFX(); drawToasts();
+  if (S.updateReady) { const L = UI.layer; UI.layer = 9; const y = Math.max(V.top + 12, 12); button('upd', 240, y, 600, 96, { layer: 9, color: '#9ff0b8', dark: '#3fa56a', label: '有新版本・點此更新', size: 36, pulse: true, onClick: () => { save(); location.reload(); } }); UI.layer = L; }
+  drawTR();
   UI.prev = UI.btns;
 }
 // 測試掛勾：預覽面板隱藏時 rAF 會停，測試可用 __LX.step(秒) 手動推進
@@ -654,6 +657,11 @@ let n = 0; loadImages(ALL_IMG, () => { S.load = ++n / ALL_IMG.length; }).then(()
 // 開發時（localhost）預設不啟用 SW，避免快取到舊檔；加 ?sw=1 可測試離線與安裝
 const devHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), wantSW = !devHost || /[?&]sw=1/.test(location.search);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  if (wantSW) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if (wantSW) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+    // 新版 SW 接手（skipWaiting + clients.claim）時顯示更新鈕；第一次安裝不提示
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) S.updateReady = true; });
+  }
   else navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => { });
 }
