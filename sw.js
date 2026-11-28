@@ -1,5 +1,5 @@
 // Service Worker：預先快取全部遊戲檔，離線可玩。版本號由 tools/build_assets.py 依檔案內容雜湊產生，內容一改就換新快取。
-const CACHE = 'lingxu-86abd4e356';
+const CACHE = 'lingxu-ca9df3c191';
 const FILES = [
  "./",
  "index.html",
@@ -96,7 +96,8 @@ const FILES = [
  "icons/icon-512.png",
  "icons/icon-maskable-512.png"
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+// cache: 'reload'：預快取時略過瀏覽器 HTTP 快取，避免新版快取裡混進舊檔（GitHub Pages 會快取 10 分鐘）
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lingxu-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
