@@ -1,0 +1,6 @@
+# AI 原始大圖（約 20 MB，不需部署；遊戲用 assets/img/*.webp）
+assets/raw/
+# 工具執行紀錄
+artifacts/reports/*.log
+__pycache__/
+*.pyc

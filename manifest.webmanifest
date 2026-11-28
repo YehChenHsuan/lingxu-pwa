@@ -1,0 +1,18 @@
+{
+  "name": "靈墟萬妖錄",
+  "short_name": "萬妖錄",
+  "description": "原創修仙收服 RPG：收服妖靈、煉妖合成、修煉突破。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e2a44",
+  "theme_color": "#1e2a44",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
