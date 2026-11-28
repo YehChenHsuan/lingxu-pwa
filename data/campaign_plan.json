@@ -1,0 +1,874 @@
+[
+  {
+    "chapter": 3,
+    "title": "鏡湖迷蹤",
+    "summary": "雲舟靠上映月村外的鏡湖，湖面映出許多不存在的倒影，妖靈們看見自己的影子，就以為遇上敵人，集體在蘆葦間迷路打轉。擺渡少女阿漪帶著青禾繞過假岸，一隻隻安撫並收服迷路的妖靈。蘇瑤發現所有倒影都朝向湖心，那裡沉著第二塊天柱殘片，守護靈蝕鏡龜被黑霧困住，把倒影越撐越大。青禾請土屬妖靈築起堤岸，穩住湖水，淨化了牠，取得殘片。回程時錄錄發現，書頁上那行陌生字跡又多了一句，像在回應他們。船夫們說，下一站雲市正在辦大市集。",
+    "npc": {
+      "id": "ayi",
+      "name": "阿漪",
+      "role": "映月村的擺渡少女",
+      "personality": "活潑俐落、愛笑，說話像划槳一樣一下一下很有節奏，緊張時會哼小調。",
+      "art": "Chibi character sprite, teen girl ferry rower, short teal hair tied with a silver ribbon, sky-blue short jacket with white wave patterns, straw hat on back, holding a wooden oar, cheerful smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a peaceful lakeside village at dusk called Yingyue, wooden houses with curved roofs, paper lanterns, small wooden docks with boats, a huge calm lake reflecting a pale moon, warm orange and soft teal colors, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a magical mirror lake surrounded by reeds, the water surface reflects a second upside-down sky, floating lily pads, stepping stones, faint silver mist, soft blue and lavender colors, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a mirror-like lake with reed banks, wooden plank walkway and stepping stones forming a walkable path across the lower third, reflected clouds in the water, distant moonlit hills, cute storybook style",
+    "monsters": [
+      {
+        "id": "mirrorcrab",
+        "name": "鏡殼蟹",
+        "element": "earth",
+        "desc": "背殼像一面小銅鏡的螃蟹，會把歪掉的倒影扶正。",
+        "skill": {
+          "id": "mudMirror",
+          "name": "泥鏡擋",
+          "desc": "抹出泥鏡擋下攻擊"
+        },
+        "art": "Cute chibi creature, round crab with a polished bronze-mirror shell, sandy tan body, tiny claws held up, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "lotusbun",
+        "name": "蓮燈兔",
+        "element": "wood",
+        "desc": "頭頂一朵小蓮花，夜裡花瓣會發出柔柔的光。",
+        "skill": {
+          "id": "lotusBloom",
+          "name": "蓮華綻",
+          "desc": "蓮花綻放並攻擊對手"
+        },
+        "art": "Cute chibi creature, fluffy white bunny with a glowing pink lotus flower on its head, green leaf scarf, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "silvermoth",
+        "name": "銀鱗蛾",
+        "element": "metal",
+        "desc": "翅膀的銀粉會反光，常讓路過的魚誤以為是月亮。",
+        "skill": {
+          "id": "scaleFlash",
+          "name": "鱗光閃",
+          "desc": "銀粉反光刺眼攻擊"
+        },
+        "art": "Cute chibi creature, round silver moth with shimmering scale wings, fluffy white fur, small antennae, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "glowfly",
+        "name": "燈螢蟲",
+        "element": "fire",
+        "desc": "屁股上掛著一盞小燈，是迷路妖靈的最佳嚮導。",
+        "skill": {
+          "id": "glowPulse",
+          "name": "燈火脈",
+          "desc": "小燈一閃噴出火花"
+        },
+        "art": "Cute chibi creature, plump firefly bug with a warm orange lantern on its tail, tiny wings, rosy cheeks, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "lilydew",
+        "name": "蓮露仙",
+        "element": "wood",
+        "desc": "荷葉為傘、露珠為燈，所到之處湖水都變得清亮。",
+        "skill": {
+          "id": "dewBloom",
+          "name": "露華雨",
+          "desc": "灑下露珠並回復己方"
+        },
+        "a": "lotusbun",
+        "b": "dewfrog",
+        "art": "Rare evolved majestic but cute chibi creature, graceful lotus spirit fawn with a lily-pad hat, dewdrop jewels, pink and jade green, floating on a leaf, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "prismcrab",
+        "name": "稜光蟹",
+        "element": "metal",
+        "desc": "殼上鑲著七色稜鏡，能把陽光折成一道彩虹光束。",
+        "skill": {
+          "id": "prismBeam",
+          "name": "稜光束",
+          "desc": "折射光束貫穿對手"
+        },
+        "a": "mirrorcrab",
+        "b": "glowfly",
+        "art": "Rare evolved majestic but cute chibi creature, majestic crab with a faceted crystal-prism shell, rainbow light refracting, golden claws, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blightmirror",
+      "name": "蝕鏡龜",
+      "element": "water",
+      "desc": "鏡湖守護靈，被黑霧侵染後把倒影越撐越大，淨化後恢復平靜。",
+      "skill": {
+        "id": "mistMirror",
+        "name": "迷鏡浪",
+        "desc": "映出幻影的濁浪席捲對手"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, giant lake turtle with a round mirror-like shell showing warped reflections, teal body, ancient moss, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "阿漪：「老輩說，水怕土。要穩住鏡湖，就得先把湖岸堵牢，土屬的妖靈最拿手。」",
+    "mechanicNote": "本回無新系統。倒影迷路只作為探索區的劇情與對話呈現，阿漪的「繞假岸」以NPC同行台詞表現。"
+  },
+  {
+    "chapter": 4,
+    "title": "雲市奇談",
+    "summary": "雲舟駛抵浮陸上最熱鬧的雲市，攤販叫賣聲此起彼落。青禾聽到一則傳聞：只要三隻妖靈同入一鼎，據說能煉出傳說妖靈，但沒人真的成功過。自稱小丹師的孩子丹丹熱心帶路，卻以開爐費為名騙走青禾所有靈石，原來是為了給生病的奶奶買藥。青禾哭笑不得，蘇瑤氣得想追，錄錄卻心軟了。霧市迴廊深處，守護市集燈火的蝕燈獅被黑霧染成焦黑，把燈籠燒得亂七八糟。眾人以水屬妖靈降下細雨，淨化了牠。丹丹偷偷放回一半靈石，並留下半張殘破丹方。",
+    "npc": {
+      "id": "dandan",
+      "name": "丹丹",
+      "role": "自稱小丹師的雲市孩子",
+      "personality": "機靈嘴甜、愛吹牛，被拆穿就會紅著臉結巴，其實心地很軟。",
+      "art": "Chibi character sprite, small child alchemist about 9 years old, oversized green robe sleeves, messy brown hair with a tiny pill-bottle hairpin, big satchel of herbs, sheepish grin, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a bustling cloud market on a floating island, colorful stalls with striped awnings, hanging red and yellow lanterns, cloud-white stone steps, steaming food carts, warm golden afternoon light, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a foggy covered market corridor, rows of dim paper lanterns, wooden shop shutters, drifting soft white fog, a few scorched lanterns, warm amber and gray tones, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a lantern-lined fog corridor between old market shops, cobblestone path across the lower third, hanging lanterns and drifting fog, cute storybook style",
+    "monsters": [
+      {
+        "id": "mistotter",
+        "name": "霧絨獺",
+        "element": "water",
+        "desc": "毛皮蓬鬆得像一團霧，玩水時會把整條街弄得濕答答。",
+        "skill": {
+          "id": "fogSplash",
+          "name": "霧水濺",
+          "desc": "濺起霧水沖擊對手"
+        },
+        "art": "Cute chibi creature, round fluffy otter with fog-gray fur, tiny blue scarf, holding a seashell, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "tilebeetle",
+        "name": "瓦甲蟲",
+        "element": "earth",
+        "desc": "背著一片屋瓦走路，下雨天最愛躲在瓦下睡覺。",
+        "skill": {
+          "id": "tileCrash",
+          "name": "瓦片砸",
+          "desc": "甩出瓦片重重砸下"
+        },
+        "art": "Cute chibi creature, chubby beetle carrying a terracotta roof tile on its back, brown body, tiny legs, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "coincat",
+        "name": "銅錢貓",
+        "element": "metal",
+        "desc": "尾巴像一串銅錢，走路叮噹響，據說會招財。",
+        "skill": {
+          "id": "coinToss",
+          "name": "擲錢鏢",
+          "desc": "甩出銅錢快速攻擊"
+        },
+        "art": "Cute chibi creature, cute lucky cat with a tail made of a string of copper coins, golden collar bell, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "teasprout",
+        "name": "茶芽團",
+        "element": "wood",
+        "desc": "頭上長著嫩茶芽，身上總是飄著暖暖的茶香。",
+        "skill": {
+          "id": "steamTea",
+          "name": "暖茶香",
+          "desc": "暖茶香氣回復體力"
+        },
+        "art": "Cute chibi creature, round green tea-bud creature with tiny leaves on its head, steaming teacup patterns, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "goldpixiu",
+        "name": "金焰貔貅",
+        "element": "metal",
+        "desc": "口吐金色火焰的吉祥獸，市集老闆都想請牠鎮店。",
+        "skill": {
+          "id": "fortuneFlame",
+          "name": "金焰吼",
+          "desc": "金色火焰灼燒對手"
+        },
+        "a": "coincat",
+        "b": "emberkit",
+        "art": "Rare evolved majestic but cute chibi creature, majestic golden pixiu lion-dragon cub with small flames on its mane, red and gold, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "teaturtle",
+        "name": "茶盞龜",
+        "element": "earth",
+        "desc": "殼是一只青瓷茶盞，裡面永遠有一杯剛好的熱茶。",
+        "skill": {
+          "id": "porcelainGuard",
+          "name": "瓷盞護",
+          "desc": "瓷盞護體提升防禦"
+        },
+        "a": "teasprout",
+        "b": "tilebeetle",
+        "art": "Rare evolved majestic but cute chibi creature, majestic turtle with a celadon porcelain teacup shell, steam rising, gentle golden trim, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blightlantern",
+      "name": "蝕燈獅",
+      "element": "fire",
+      "desc": "雲市燈火的獅形守護靈，被黑霧染黑而亂噴火，淨化後恢復。",
+      "skill": {
+        "id": "scorchMane",
+        "name": "焦鬃火",
+        "desc": "焦黑鬃毛噴出烈焰"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, large lion-shaped lantern guardian with a mane of paper lanterns, orange and red fur, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "丹丹：「燈獅脾氣火爆？嘿嘿，用水澆熄啊！這可是我免費送的建議，不收錢。」",
+    "mechanicNote": "第四回的三妖合鼎只作為雲市傳聞與丹丹、攤販的對話呈現，不新增三妖合鼎系統；煉妖鼎仍是兩隻妖靈合煉。丹丹騙錢的小插曲以劇情演出，靈石結果以劇本固定處理。"
+  },
+  {
+    "chapter": 5,
+    "title": "古方殘頁",
+    "summary": "丹丹留下的半張丹方，讓錄錄忽然想起一段過往：萬靈錄原本是兩部，另一部在很久以前被人取走了，它自己的記憶也因此缺了一角。青禾決定先找回所有遺失的古方。眾人來到藏書閣，館員墨老帶他們進入殘卷洞，洞裡堆滿受潮散落的古籍，書頁間還藏著迷路的妖靈。洞底的蝕卷藤把書頁纏成一團，黑霧讓牠誤把所有人當成偷書賊。青禾以金屬妖靈剪開藤蔓，淨化了牠，換回一頁完整古方。離開前，蘇瑤聽見遠方傳來一陣奇怪的笛聲，一遍又一遍。",
+    "npc": {
+      "id": "moelder",
+      "name": "墨老",
+      "role": "藏書閣的老館員",
+      "personality": "慢條斯理、愛翻書，說話愛引經據典，最怕有人把書角折起來。",
+      "art": "Chibi character sprite, elderly librarian with white beard and round spectacles, dark blue scholar robe with ink stains, holding a tall stack of scrolls, kind smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a grand old library pavilion on a floating island, tall bookshelves behind open wooden doors, hanging paper lamps, stone steps with scattered scrolls, warm candlelight and soft sunset colors, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a cave filled with old scrolls and books, glowing ink-blue crystals, stacks of paper like stalagmites, hanging vines, soft golden lamplight, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a scroll-filled cave with bookshelf walls and glowing crystals, a stone and wooden-plank path across the lower third, cute storybook style",
+    "monsters": [
+      {
+        "id": "quillbee",
+        "name": "筆鋒蜂",
+        "element": "metal",
+        "desc": "尾針像一支金筆，飛過的地方會留下閃亮的墨線。",
+        "skill": {
+          "id": "nibJab",
+          "name": "筆尖刺",
+          "desc": "金筆尖快速連刺對手"
+        },
+        "art": "Cute chibi creature, round golden bee with a pen-nib stinger, small spectacles, glittering wings, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "wickmoth",
+        "name": "燈芯蛾",
+        "element": "fire",
+        "desc": "翅膀像燭火般搖曳，總愛繞著讀書人的燈打轉。",
+        "skill": {
+          "id": "wickBurn",
+          "name": "燭芯燙",
+          "desc": "搖曳燭火灼傷對手"
+        },
+        "art": "Cute chibi creature, fluffy orange moth with candle-flame wing tips, cream-colored fur, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "inkjelly",
+        "name": "墨水母",
+        "element": "water",
+        "desc": "身體裡裝著半透明的墨汁，一緊張就會潑出黑點。",
+        "skill": {
+          "id": "inkSplash",
+          "name": "潑墨彈",
+          "desc": "潑出墨汁淋向對手"
+        },
+        "art": "Cute chibi creature, cute translucent jellyfish filled with dark ink swirls, small blue ribbon tentacles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "inkstoad",
+        "name": "硯台蟾",
+        "element": "earth",
+        "desc": "背像一方石硯，常蹲在書桌邊幫忙壓住書頁。",
+        "skill": {
+          "id": "stoneSeal",
+          "name": "硯印壓",
+          "desc": "石硯從上方重壓對手"
+        },
+        "art": "Cute chibi creature, plump toad with a stone inkstone on its back, gray-brown skin, tiny brush on its head, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "scrollfox",
+        "name": "墨卷狐",
+        "element": "water",
+        "desc": "尾巴是一卷會自己展開的書軸，上面寫滿水墨山河。",
+        "skill": {
+          "id": "scrollSpin",
+          "name": "卷軸旋",
+          "desc": "展開卷軸捲起墨浪"
+        },
+        "a": "inkjelly",
+        "b": "bamboo",
+        "art": "Rare evolved majestic but cute chibi creature, majestic fox with a tail shaped like an unrolling scroll, ink-blue and white fur, flowing ink ribbons, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "lampquill",
+        "name": "燈筆靈",
+        "element": "fire",
+        "desc": "筆尖是一簇小火苗，寫下的字會發光三天三夜。",
+        "skill": {
+          "id": "lightWrite",
+          "name": "燈下疾書",
+          "desc": "以火筆疾書連續攻擊"
+        },
+        "a": "quillbee",
+        "b": "wickmoth",
+        "art": "Rare evolved majestic but cute chibi creature, majestic glowing quill-spirit bird with a flame at its pen-tip tail, warm orange and gold feathers, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blightscroll",
+      "name": "蝕卷藤",
+      "element": "wood",
+      "desc": "洞底的守書靈，被黑霧染後纏住所有書頁，淨化後恢復溫柔。",
+      "skill": {
+        "id": "vineLibrary",
+        "name": "纏書藤",
+        "desc": "藤蔓纏住書頁與對手"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, huge vine creature wrapped in ancient scrolls, green leafy body with paper tags, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "墨老：「書最怕什麼？怕蟲蛀怕藤纏，一把金屬小刀，就能把藤條剪得乾乾淨淨。」",
+    "mechanicNote": "本回只在劇情中揭露萬靈錄原有兩部的記憶片段，錄錄的回想以對話呈現；古方殘頁僅作為劇情道具，不新增系統。"
+  },
+  {
+    "chapter": 6,
+    "title": "風笛山口",
+    "summary": "山口的風總是吹著同一首曲子，聽久了讓人心頭發悶。進入風笛驛，青禾遇見少女笛兒，她是隨身帶著竹笛的音律師，正為這首停不下來的曲子發愁。原來樂靈蝕笛鷹被黑霧困住，只會一遍遍吹同一段旋律求救。笛兒答應同行，教青禾用節拍安撫沿路的妖靈，一路在山口收服了好幾隻愛聽曲的妖靈。山口深處，青禾請火屬妖靈用暖暖的火光融化鐵灰色的羽翼，淨化了蝕笛鷹，終於吹完完整的曲子。笛兒加入了隊伍，並帶來消息：黑市正在偷賣假的築基丹。",
+    "npc": {
+      "id": "dier",
+      "name": "笛兒",
+      "role": "隨行的音律少女",
+      "personality": "溫柔安靜卻很有主見，說話像哼歌，喜歡用音階形容心情。",
+      "art": "Chibi character sprite, teen girl musician, long wavy mint-green hair, cream dress with golden musical-note patterns, holding a bamboo flute, small satchel, warm smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a windy mountain post station with prayer flags, wooden lookout hut, wind chimes, rocky cliffs and drifting white clouds, warm morning light, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a windy mountain pass between two cliffs, long rope bridges, swirling wind ribbons, hanging bells and flutes made of bamboo, pale blue and gold colors, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a mountain pass with cliffs on both sides, a rocky trail and short rope bridges across the lower third, wind streaks in the sky, cute storybook style",
+    "monsters": [
+      {
+        "id": "warmpiper",
+        "name": "暖笛雀",
+        "element": "fire",
+        "desc": "胸前一圈暖橘羽毛，鳴叫聲像在吹一支溫暖的笛子。",
+        "skill": {
+          "id": "warmTune",
+          "name": "暖笛曲",
+          "desc": "暖曲化成火星攻擊"
+        },
+        "art": "Cute chibi creature, small plump orange songbird with a flute-shaped beak, warm red chest feathers, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "reedkit",
+        "name": "蘆笛鼠",
+        "element": "wood",
+        "desc": "尾巴是一根蘆葦，吹過風就會發出清脆的哨音。",
+        "skill": {
+          "id": "reedWhistle",
+          "name": "蘆哨聲",
+          "desc": "哨聲震出草葉風刃"
+        },
+        "art": "Cute chibi creature, tiny green mouse with a hollow reed tail, leaf hat, round ears, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "echogoat",
+        "name": "回聲羊",
+        "element": "earth",
+        "desc": "每一步都在山壁上留下回音，叫一聲能響三遍。",
+        "skill": {
+          "id": "echoStomp",
+          "name": "迴響蹄",
+          "desc": "蹄聲迴盪震擊對手"
+        },
+        "art": "Cute chibi creature, sturdy small mountain goat with curled horns, brown fur, stone-gray hooves, echo rings around it, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "dewspider",
+        "name": "弦露蛛",
+        "element": "water",
+        "desc": "蛛絲上掛滿露珠，風一吹就像一把小豎琴。",
+        "skill": {
+          "id": "stringSplash",
+          "name": "弦露彈",
+          "desc": "撥動蛛弦射出露珠"
+        },
+        "art": "Cute chibi creature, cute round spider with silvery harp-string webs, dewdrops on its legs, light-blue body, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "shengdeer",
+        "name": "笙音鹿",
+        "element": "wood",
+        "desc": "鹿角是一排青竹笙管，風吹過時奏出清脆的樂章。",
+        "skill": {
+          "id": "shengChord",
+          "name": "笙管和弦",
+          "desc": "笙管奏出草木音波"
+        },
+        "a": "reedkit",
+        "b": "cloudsheep",
+        "art": "Rare evolved majestic but cute chibi creature, majestic young deer with antlers shaped like a bamboo sheng organ, jade green and cream fur, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "harpgoat",
+        "name": "弦角羊",
+        "element": "earth",
+        "desc": "羊角繃著金色琴弦，彈一下山谷的石頭都會跟著唱。",
+        "skill": {
+          "id": "valleySong",
+          "name": "山谷謠",
+          "desc": "琴弦共鳴震動大地"
+        },
+        "a": "echogoat",
+        "b": "dewspider",
+        "art": "Rare evolved majestic but cute chibi creature, majestic mountain goat with harp-string horns, earthy brown and gold, musical notes floating, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blighthawk",
+      "name": "蝕笛鷹",
+      "element": "metal",
+      "desc": "山口的樂靈，被黑霧困住只會吹同一段旋律，淨化後恢復。",
+      "skill": {
+        "id": "windRequiem",
+        "name": "鐵笛風",
+        "desc": "鐵灰笛聲化成利風"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, large hawk with flute-pipe feathers like organ pipes, iron-gray wings, silver beak, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "笛兒：「鐵灰色的羽翼最怕熱。用火光慢慢烘暖它，笛聲就會鬆開來。」",
+    "mechanicNote": "笛兒是本回新同伴，只以劇情與NPC同行對話呈現（探索時會插入她的旁白與提示），不新增隊伍、音律或任何戰鬥系統。"
+  },
+  {
+    "chapter": 7,
+    "title": "黑市燈火",
+    "summary": "笛兒帶來的消息把眾人引到黑市：入夜後燈籠一盞盞亮起，攤位上擺著顏色可疑的丹藥，卻掛著築基丹的招牌。情報販子阿七賣給他們一條線索：黑衣人的手下正在大量兜售偽造的築基丹。青禾與蘇瑤喬裝潛入，沿著燈火暗巷追查，收服了躲在雜物堆裡的妖靈。在暗巷盡頭，他們撞見一只霧氣翻湧的陶罈，才明白黑霧並非意外，而是被人養出來的。守罈的蝕岩獒狂化撲來，青禾請木屬妖靈以根鬚纏住牠，淨化了牠。罈底的帳冊上，寫著一個地點：天柱底端。",
+    "npc": {
+      "id": "aqi",
+      "name": "阿七",
+      "role": "黑市的情報販子",
+      "personality": "油嘴滑舌、見錢眼開，但收了錢就守信用，說話愛壓低聲音，句尾愛加「嘿」。",
+      "art": "Chibi character sprite, young fox-eared man, orange hair under a black cap with a lantern charm, patched brown coat with many pockets, holding a small notebook, sly smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a night black market with rows of glowing red and orange lanterns, narrow stalls with curtains, stacked crates, cobblestone ground, warm mysterious glow, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a narrow lantern alley at night, stacked barrels and crates, hanging lanterns of many colors, drifting faint purple mist at the far end, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a lantern-lit back alley with crates and awnings, a stone path across the lower third, glowing lanterns, a faint purple mist in the distance, cute storybook style",
+    "monsters": [
+      {
+        "id": "maskshroom",
+        "name": "面具菇",
+        "element": "wood",
+        "desc": "頭上頂著一張笑臉面具，其實是自己長出來的菌傘。",
+        "skill": {
+          "id": "sporeFog",
+          "name": "孢子霧",
+          "desc": "噴出孢子霧嗆住對手"
+        },
+        "art": "Cute chibi creature, small mushroom creature with a smiley-mask-shaped cap, cream and green, tiny stubby legs, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "lampcub",
+        "name": "燈籠崽",
+        "element": "fire",
+        "desc": "整個身體像一盞圓燈籠，開心時會亮得像小太陽。",
+        "skill": {
+          "id": "lampGlare",
+          "name": "燈籠亮",
+          "desc": "強光灼熱照向對手"
+        },
+        "art": "Cute chibi creature, round red paper-lantern creature with tiny paws, warm glowing belly, little tassels, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "lockmouse",
+        "name": "鎖匣鼠",
+        "element": "metal",
+        "desc": "抱著一只小鎖匣，只要有人靠近就會咔噠咔噠地響。",
+        "skill": {
+          "id": "latchSnap",
+          "name": "咔噠鎖",
+          "desc": "鎖匣猛然夾住對手"
+        },
+        "art": "Cute chibi creature, small silver mouse hugging a tiny padlock chest, keys on its tail, big round ears, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "canaleel",
+        "name": "暗渠鰍",
+        "element": "water",
+        "desc": "躲在暗渠裡滑來滑去，專門撿路人掉的小東西。",
+        "skill": {
+          "id": "canalFlush",
+          "name": "暗渠沖",
+          "desc": "暗渠水流急沖對手"
+        },
+        "art": "Cute chibi creature, slender cute eel with dark blue skin, little whiskers, a tiny coin in its mouth, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "masktoad",
+        "name": "假面蟾",
+        "element": "earth",
+        "desc": "戴著一圈彩色面具，每一張臉都說自己才是真身。",
+        "skill": {
+          "id": "masqueRush",
+          "name": "假面衝",
+          "desc": "戴著面具猛烈衝撞"
+        },
+        "a": "maskshroom",
+        "b": "sandtoad",
+        "art": "Rare evolved majestic but cute chibi creature, majestic toad wearing layered festival masks, earthy brown skin with colorful paint, gold trim, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "moltenlock",
+        "name": "熔鎖獸",
+        "element": "fire",
+        "desc": "全身是紅熱的鎖鏈，再結實的門也擋不住牠。",
+        "skill": {
+          "id": "meltLatch",
+          "name": "熔鎖斬",
+          "desc": "熔化鎖鏈橫掃對手"
+        },
+        "a": "lockmouse",
+        "b": "lampcub",
+        "art": "Rare evolved majestic but cute chibi creature, majestic beast with glowing red-hot chain armor, dark iron body, ember eyes, friendly face, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blightmastiff",
+      "name": "蝕岩獒",
+      "element": "earth",
+      "desc": "看守黑市霧罈的岩甲獒犬，被黑霧逼得狂暴，淨化後恢復忠厚。",
+      "skill": {
+        "id": "boulderMaul",
+        "name": "碎岩咬",
+        "desc": "以岩甲利牙猛咬對手"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, large armored mastiff with boulder-like plates on its back, brown fur, loyal sad eyes, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "阿七：「石頭狗啊？嘿，這種一身土味的東西，最怕草木的根鬚。免費送你，下回再收錢。」",
+    "mechanicNote": "偽造築基丹只作為劇情與NPC對話出現，不新增任何道具或商店系統；黑霧被養出來的真相透過探索事件對話揭露。"
+  },
+  {
+    "chapter": 8,
+    "title": "天柱遺跡",
+    "summary": "帳冊上的地點把大家帶到天柱底端。遺跡營地裡，考古學者石晴正對著半截斷柱發愁，她告訴青禾，這根天柱並不是被折斷的，斷面光滑得像被切走的蛋糕，原來有一截被人取走了。眾人進入天柱遺跡，在倒塌的石階與古老壁畫間收服了守遺跡的妖靈。壁畫裡的圖案喚醒了錄錄的記憶，拼出了一半的過去。遺跡深處，守護斷口的蝕根衛被黑霧染成巨大根鬚，青禾以金屬妖靈砍斷根鬚，淨化了牠。出口的石壁上，有人以溫和的字跡留下一句話：觀星台見。",
+    "npc": {
+      "id": "shiqing",
+      "name": "石晴",
+      "role": "遺跡營地的考古學者",
+      "personality": "熱情專注、一說到古蹟就停不下來，會突然蹲下用刷子刷地。",
+      "art": "Chibi character sprite, young female archaeologist, brown hair in a bun with a brush tucked in, khaki explorer outfit, goggles on forehead, large backpack with tools, excited smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of an archaeology camp at the foot of a gigantic broken stone pillar, canvas tents, wooden crates, hanging lanterns, ancient carved stone blocks, warm dusty golden light, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of ancient pillar ruins, broken stone steps, giant carved murals on walls, moss and glowing runes, floating dust in sunbeams, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of ancient pillar ruins with massive carved columns and fallen stone arches, a stone walkway across the lower third, runes glowing, cute storybook style",
+    "monsters": [
+      {
+        "id": "bronzegecko",
+        "name": "古銅蜥",
+        "element": "metal",
+        "desc": "皮膚像舊銅器，趴在壁畫上就像一幅活的浮雕。",
+        "skill": {
+          "id": "bronzeLash",
+          "name": "銅尾鞭",
+          "desc": "銅色尾巴橫掃對手"
+        },
+        "art": "Cute chibi creature, small bronze gecko with ancient patina patterns, green rust spots, clinging pose, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "flintbird",
+        "name": "燧石雀",
+        "element": "fire",
+        "desc": "啄兩下石頭就能打出火花，是遺跡裡的點火小能手。",
+        "skill": {
+          "id": "flintSpark",
+          "name": "燧石火",
+          "desc": "啄出火花連連攻擊"
+        },
+        "art": "Cute chibi creature, small stout bird with a flint-stone beak, orange and gray feathers, sparks around, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "springsprite",
+        "name": "泉眼精",
+        "element": "water",
+        "desc": "住在裂縫湧出的小泉裡，頭上頂著一滴永不乾的水。",
+        "skill": {
+          "id": "springBurst",
+          "name": "泉湧擊",
+          "desc": "泉水從腳下噴湧而出"
+        },
+        "art": "Cute chibi creature, tiny water sprite shaped like a drop with a bubbling spring on its head, light blue, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "pillarchip",
+        "name": "柱屑獸",
+        "element": "earth",
+        "desc": "由天柱碎屑變成的小獸，身上還留著古老的花紋。",
+        "skill": {
+          "id": "chipFall",
+          "name": "碎屑雨",
+          "desc": "碎石如雨砸向對手"
+        },
+        "art": "Cute chibi creature, small rubble creature made of carved stone chips, soft gray, tiny glowing rune on its chest, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "ancientdrake",
+        "name": "古柱龍",
+        "element": "metal",
+        "desc": "盤著天柱殘片長大的小龍，鱗片刻著古老的符文。",
+        "skill": {
+          "id": "pillarCoil",
+          "name": "柱纏擊",
+          "desc": "盤繞身軀勒緊對手"
+        },
+        "a": "bronzegecko",
+        "b": "vinegecko",
+        "art": "Rare evolved majestic but cute chibi creature, majestic baby dragon coiled around a small stone-pillar piece, bronze scales with runes, wise eyes, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "mistphoenix",
+        "name": "霧焰鳳",
+        "element": "water",
+        "desc": "翅膀一拍就蒸出霧氣，霧中隱約燃著一點小火。",
+        "skill": {
+          "id": "steamWing",
+          "name": "霧焰翼",
+          "desc": "霧氣中拍出火焰雙翼"
+        },
+        "a": "flintbird",
+        "b": "springsprite",
+        "art": "Rare evolved majestic but cute chibi creature, majestic small phoenix with misty blue feathers and a tiny flame in its crest, cloud trails, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "blightroot",
+      "name": "蝕根衛",
+      "element": "wood",
+      "desc": "守護天柱斷口的根鬚巨像，被黑霧染成亂根，淨化後恢復沉穩。",
+      "skill": {
+        "id": "rootSweep",
+        "name": "亂根掃",
+        "desc": "巨大根鬚橫掃一片"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, giant guardian statue made of twisted tree roots and stone, mossy green body, glowing runes, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "石晴：「這種纏人的老根，只怕鋒利的東西。刀、斧、鐵片，什麼金屬都行！」",
+    "mechanicNote": "天柱被取走一截、錄錄記憶拼出一半，都以劇情對話與壁畫事件呈現，不新增任何系統。"
+  },
+  {
+    "chapter": 9,
+    "title": "兩書相遇",
+    "summary": "遺跡石壁上的字跡指引眾人登上觀星台。星老指著滿天星斗說，今夜是兩書最容易感應的日子。黑衣人早已等在台上，溫和地亮出另一部萬靈錄，提議青禾合書：兩書合一，就能補全所有記憶。錄錄第一次沉默，兩部書在空氣中互相感應，嗡嗡共鳴。青禾必須在信任與保護錄錄之間做出選擇。他拒絕了。黑衣人微微一笑，放出自己的妖靈影潮鯨，阻止他們離開。青禾請土屬妖靈築起堤岸，淨化了牠，帶著錄錄走出觀星台。黑衣人只留下一句話：天柱之巔，等你們來。",
+    "npc": {
+      "id": "starelder",
+      "name": "星老",
+      "role": "觀星台的守星人",
+      "personality": "慈祥又神祕，說話像在念星象，句尾愛加「呢」，其實很怕黑。",
+      "art": "Chibi character sprite, old stargazer with silver hair and long white beard, navy robe with golden star patterns, holding a small brass telescope, twinkling eyes, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of a high observatory platform on a floating island, brass astronomical instruments, round stone dome, deep blue starry sky with a huge moon, glowing lanterns, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of a sea of clouds under a starry night sky, floating stone steps, glowing star-shaped flowers, soft purple and deep blue colors, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a starry sea of clouds with floating islands, a glowing cloud-stone path across the lower third, shooting stars and a big moon, cute storybook style",
+    "monsters": [
+      {
+        "id": "sandhare",
+        "name": "星砂兔",
+        "element": "earth",
+        "desc": "身上沾滿星砂，跳過的地方會留下一串閃亮的腳印。",
+        "skill": {
+          "id": "stardustPat",
+          "name": "星砂踏",
+          "desc": "星砂震出小小爆炸"
+        },
+        "art": "Cute chibi creature, fluffy bunny covered in sparkling sand, golden-brown fur, tiny star freckles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "starcat",
+        "name": "星火貓",
+        "element": "fire",
+        "desc": "尾巴尖是一顆小流星，生氣時會拖出一道火光。",
+        "skill": {
+          "id": "meteorPounce",
+          "name": "流星撲",
+          "desc": "拖著火光猛撲對手"
+        },
+        "art": "Cute chibi creature, small orange cat with a comet-shaped tail, star patterns, curious eyes, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "dialowl",
+        "name": "星盤梟",
+        "element": "metal",
+        "desc": "胸前是一面小小的星盤，轉動時能指出北方。",
+        "skill": {
+          "id": "dialSpin",
+          "name": "星盤旋",
+          "desc": "星盤旋轉切向對手"
+        },
+        "art": "Cute chibi creature, round silver owl with an astrolabe disc on its chest, large golden eyes, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "moonbud",
+        "name": "月芽蝶",
+        "element": "wood",
+        "desc": "翅膀像兩片月牙形的嫩葉，夜裡會發出柔和的綠光。",
+        "skill": {
+          "id": "moonGlow",
+          "name": "月光灑",
+          "desc": "月光化作草葉風刃"
+        },
+        "art": "Cute chibi creature, cute butterfly with crescent-moon leaf wings, soft green glow, fluffy white body, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "dunecloud",
+        "name": "沙雲獸",
+        "element": "earth",
+        "desc": "背上扛著一座流動的小沙丘，雲絮飄在沙丘頂。",
+        "skill": {
+          "id": "duneDrift",
+          "name": "流沙雲",
+          "desc": "流沙裹著雲朵衝擊"
+        },
+        "a": "sandhare",
+        "b": "cloudsheep",
+        "art": "Rare evolved majestic but cute chibi creature, majestic fluffy beast carrying a tiny sand dune with clouds on its back, warm tan and white, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "astralpanther",
+        "name": "星軌豹",
+        "element": "fire",
+        "desc": "身上的火焰花紋像一圈星軌，奔跑時整夜空都跟著亮。",
+        "skill": {
+          "id": "astralDash",
+          "name": "星軌奔",
+          "desc": "沿著星軌高速衝撞"
+        },
+        "a": "starcat",
+        "b": "dialowl",
+        "art": "Rare evolved majestic but cute chibi creature, majestic young panther with star-orbit flame patterns on its fur, deep red and gold, glowing paws, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "shadetide",
+      "name": "影潮鯨",
+      "element": "water",
+      "desc": "黑衣人的妖靈，能把夜色化成潮水的黑鯨，淨化後露出藍色。",
+      "skill": {
+        "id": "nightTide",
+        "name": "夜潮漫",
+        "desc": "夜色化成潮水沖刷"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, large dark whale made of night-sea water with star-like speckles, deep indigo body, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "星老：「水象星辰最怕大地呢。把腳下的地踩穩，潮水就會乖乖退去。」",
+    "mechanicNote": "合書提議、兩書感應與青禾的選擇都只作為劇情演出與對話，不新增合書系統；黑衣人的妖靈只是一場首領戰。"
+  },
+  {
+    "chapter": 10,
+    "title": "天柱重立",
+    "summary": "登上天柱之巔，眾人把一路收服的妖靈之力，匯聚到手中的天柱殘片。黑衣人現身，原來他用黑霧養出了黑霧之核，想以它重寫天柱。核心化成巨大的火焰，每一次跳動都讓靈脈顫抖。青禾與妖靈、蘇瑤、笛兒、錄錄並肩，請水屬妖靈降下清涼的雨，淨化了黑霧之核。殘片飛回天柱斷口，一道光柱貫穿天地，浮陸輕輕靠攏，只是天柱並未完全復原。黑衣人退場前微笑著留下一句話：第一根，只是第一根。青禾握緊書頁，知道旅程才剛開始。結尾，錄錄以最溫柔的聲音說：宿主，辛苦了。",
+    "npc": {
+      "id": "xiaozhu",
+      "name": "小柱",
+      "role": "天柱基座的守靈童子",
+      "personality": "天真好奇、笑聲像風鈴，說話愛重複最後兩個字，非常期待天柱重新立起。",
+      "art": "Chibi character sprite, tiny spirit child made of soft light, short white hair, pale gold robe with pillar patterns, floating on a small cloud, glowing stone-shard pendant, gentle smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+    },
+    "hubDesc": "Vertical scene of the base of a gigantic broken sky pillar, huge stone platform with carved runes, glowing light veins, floating islands around, warm golden light, cute storybook style, no characters",
+    "areaDesc": "Vertical scene of the summit above the clouds, long glowing stone stairs, sea of clouds below, a giant broken pillar stump with a gap at the top, sunrise colors, cute storybook style, no characters",
+    "panoDesc": "Wide horizontal side-scrolling panorama of a sky summit, a glowing stone stairway and platforms forming a walkable path across the lower third, clouds below, a giant pillar towering in the background, cute storybook style",
+    "monsters": [
+      {
+        "id": "skyjelly",
+        "name": "雲階水母",
+        "element": "water",
+        "desc": "輕飄飄地在雲階間游動，觸手落下的雨滴很清涼。",
+        "skill": {
+          "id": "skyDrip",
+          "name": "天泉滴",
+          "desc": "天泉雨滴輕輕擊打"
+        },
+        "art": "Cute chibi creature, cute translucent jellyfish floating among clouds, pale blue body, rainbow-edged tentacles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "steptortoise",
+        "name": "登階龜",
+        "element": "earth",
+        "desc": "背著一座小石階爬山，一步一步，從不放棄。",
+        "skill": {
+          "id": "stepStomp",
+          "name": "登階踏",
+          "desc": "踩著石階震擊地面"
+        },
+        "art": "Cute chibi creature, small tortoise with a miniature stone staircase on its shell, patient eyes, brown and gray, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "skybell",
+        "name": "天鈴鳥",
+        "element": "metal",
+        "desc": "鳴聲像天上的風鈴，聽見的人都會精神一振。",
+        "skill": {
+          "id": "bellStorm",
+          "name": "天鈴潮",
+          "desc": "鈴聲化作金屬音浪"
+        },
+        "art": "Cute chibi creature, small silver bird shaped like a wind bell, tiny golden clapper tail, soft glow, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "pinesquirrel",
+        "name": "松果鼠",
+        "element": "wood",
+        "desc": "最愛在巔峰的老松樹上囤松果，扔起來又快又準。",
+        "skill": {
+          "id": "pineVolley",
+          "name": "松果雨",
+          "desc": "連續丟出松果攻擊"
+        },
+        "art": "Cute chibi creature, round squirrel with a big fluffy tail like a pine tree, carrying pine cones, brown and green, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "fusions": [
+      {
+        "id": "rainbowcrane",
+        "name": "虹霓鶴",
+        "element": "water",
+        "desc": "長腿掠過天階，羽尖拖出一道淡淡的彩虹。",
+        "skill": {
+          "id": "rainbowArc",
+          "name": "虹霓弧",
+          "desc": "彩虹水浪橫掃對手"
+        },
+        "a": "skyjelly",
+        "b": "skybell",
+        "art": "Rare evolved majestic but cute chibi creature, majestic crane with rainbow-tipped feathers, pale blue and white, graceful long legs, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      },
+      {
+        "id": "elderpine",
+        "name": "古松龜",
+        "element": "wood",
+        "desc": "背上長著一棵千年小松，吸足日月精華，從不著急。",
+        "skill": {
+          "id": "pineAegis",
+          "name": "古松護",
+          "desc": "古松之力提升防禦"
+        },
+        "a": "pinesquirrel",
+        "b": "steptortoise",
+        "art": "Rare evolved majestic but cute chibi creature, majestic tortoise with a tiny ancient pine tree growing on its shell, mossy green, wise eyes, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+      }
+    ],
+    "boss": {
+      "id": "mistcore",
+      "name": "黑霧之核",
+      "element": "fire",
+      "desc": "黑衣人養出的黑霧核心，化成巨大火焰，淨化後化為溫暖的光。",
+      "skill": {
+        "id": "coreBlaze",
+        "name": "核心焰",
+        "desc": "黑霧火焰爆裂四射"
+      },
+      "art": "Large boss creature partially corrupted by drifting purple-black mist, giant floating orb core of swirling purple-black mist with a fiery red-orange heart, flame wisps, spiky mist crown, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+    },
+    "hintLine": "小柱：「那團火，其實很怕水……下一場雨，就能讓它安靜下來。」",
+    "mechanicNote": "最終回的天柱重立、眾妖靈合力與「第一根，只是第一根」伏筆只作為劇情演出與對話，不新增系統；黑霧之核僅是最終首領戰。"
+  }
+]

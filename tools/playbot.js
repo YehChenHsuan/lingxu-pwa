@@ -50,16 +50,17 @@ function stepBot() {
   const g = S.game, hurt = g.party.reduce((s, m) => s + m.hp, 0) < g.party.reduce((s, m) => s + maxHp(m), 0) * .55;
   if (S.scene === 'town') {
     if (hurt) { A.heal(); BOT.estSec += 4; }
-    if (g.hero.stones >= 45 && (g.items.tali || 0) < 3) { /* 買符 */ }
+    for (let k = 0; k < 8 && (S.game.items.tali_hi || 0) < 4 && S.game.hero.stones >= 200; k++) A.buy('tali_hi');
+    for (let k = 0; k < 8 && (S.game.items.tali || 0) < 6 && S.game.hero.stones >= 40; k++) A.buy('tali');
+    for (let k = 0; k < 4 && (S.game.items.heal_s || 0) < 4 && S.game.hero.stones >= 60; k++) A.buy('heal_s');
     arrangeParty(); if (tryFuse()) { arrangeParty(); return; }
-    if (g.flags.dock) { if (S.hub !== 'dock') A.toHub('dock'); else A.toArea('cloudpath'); }
-    else A.toArea(g.flags.valley ? 'valley' : 'forest');
+    { const d = A.nextDest(); if (d.hub) A.toHub(d.hub); else A.toArea(d.area); }
     S.step(1); BOT.estSec += 3; return;
   }
   if (S.scene === 'area') {
     arrangeParty(); if (tryFuse()) return;
     if (hurt) { A.toTown(); S.step(1); BOT.estSec += 3; return; }
-    if ((S.area === 'forest' && g.flags.valley) || (S.area !== 'cloudpath' && g.flags.dock)) { A.toTown(); return; }
+    if (A.areaChapter(S.area) !== A.curChapterN() || (S.area === 'forest' && g.flags.valley && !g.flags.bossDefeated)) { A.toTown(); return; }
     A.doExplore(); BOT.explores++; BOT.estSec += 2.5; S.step(.9); return;
   }
   S.step(.5);

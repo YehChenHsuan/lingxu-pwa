@@ -420,6 +420,7 @@ test('資料健全：任務/技能/區域引用', () => {
 });
 
 (await import('./test_ch2.mjs')).run({ test, warns, mulberry32, weightedPick, bestPower, simBoss, pct });
+(await import('./test_campaign.mjs')).run({ test });
 console.log(`\n${passed} passed, ${failed} failed`);
 if (warns.length) { console.log('\n[平衡警告]'); warns.forEach((w) => console.log('  - ' + w)); } else console.log('\n[平衡] 全部達標');
 process.exit(failed ? 1 : 0);

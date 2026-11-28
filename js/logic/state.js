@@ -1,5 +1,5 @@
 // 存檔根物件與狀態操作（純函式，皆回傳新物件）
-import { ITEMS, SHOP, START_QUESTS, CH2_SIDE_QUESTS } from '../../data/world.js';
+import { ITEMS, SHOP, START_QUESTS, CH2_SIDE_QUESTS, CHAPTER_CHAIN, AREAS } from '../../data/world.js';
 import { stats } from './monster.js';
 import { realmBonus } from './realm.js';
 
@@ -18,6 +18,18 @@ const MIGRATIONS = {
   },
 };
 
+// 讀檔時冪等地補發章節：上一回最終主線已完成、而本回首個主線還沒出現時，補發主線、支線並開放區域。
+// 新增章節只要在 CHAPTER_CHAIN 加一筆，舊存檔就能接上，不必升存檔版本。
+export function catchUpChapters(o) {
+  const q = o.quests;
+  for (const c of CHAPTER_CHAIN) {
+    if (!q.done[c.last] || q.done[c.first] || q.active.includes(c.first)) continue;
+    o.flags = { ...(o.flags || {}), [c.unlock]: true };
+    for (const id of [c.first, ...c.sides]) if (!q.done[id] && !q.active.includes(id)) { q.active.push(id); q.progress = q.progress || {}; q.progress[id] = 0; }
+  }
+  return o;
+}
+
 export function newGame(heroName) {
   return {
     v: SAVE_VERSION,
@@ -29,7 +41,7 @@ export function newGame(heroName) {
     quests: { active: [...START_QUESTS], done: {}, progress: {} },
     flags: {},
     location: 'town',
-    explore: { forest: 0, valley: 0, cloudpath: 0 },
+    explore: Object.fromEntries(Object.keys(AREAS).map((a) => [a, 0])),
     nextUid: 1,
   };
 }
@@ -104,6 +116,7 @@ export function deserialize(str) {
   let v = o.v | 0;
   if (v < 1 || v > SAVE_VERSION) return null;                 // 太舊或來自更新版本：拒絕，不硬讀
   while (v < SAVE_VERSION) { o = MIGRATIONS[v](o); v += 1; o.v = v; }
+  catchUpChapters(o);
   const base = newGame(o.hero.name);
   // 修復舊版可能產生的重複 UID：重複者重新編號
   const seen = new Set(); let nu = Math.max(o.nextUid || 1, ...[...o.party, ...(o.bag || [])].map((m) => (m.uid | 0) + 1));

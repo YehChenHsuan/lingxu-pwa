@@ -160,7 +160,7 @@ export function audioInit() {
     if (AU.track) playBGM(AU.track, true);
   } catch (e) { AU.ctx = null; }
 }
-export function setMuted(m) { AU.muted = m; if (AU.ctx) AU.master.gain.setTargetAtTime(m ? 0 : 1, AU.ctx.currentTime, .03); if (AU.el) AU.el.muted = m; }
+export function setMuted(m) { if (AU.forceMute) m = true; AU.muted = m; if (AU.ctx) AU.master.gain.setTargetAtTime(m ? 0 : 1, AU.ctx.currentTime, .03); if (AU.el) AU.el.muted = m; }
 function tone(fs, dur, vol, type, when, bus) {
   const a = AU.ctx; if (!a) return; const t0 = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine';
   o.frequency.setValueAtTime(fs[0][1], t0); for (let i = 1; i < fs.length; i++) o.frequency.exponentialRampToValueAtTime(Math.max(20, fs[i][1]), t0 + fs[i][0]);

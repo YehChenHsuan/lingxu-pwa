@@ -18,7 +18,7 @@ export const REALMS = [
   { id: 'qi6', name: '練氣六層', xpToNext: 180 },
   { id: 'qi7', name: '練氣七層', xpToNext: 225 },
   { id: 'qi8', name: '練氣八層', xpToNext: 275 },
-  { id: 'qi9', name: '練氣九層', xpToNext: 330 },        // 滿了也要「築基丹」才能突破
+  { id: 'qi9', name: '練氣九層', xpToNext: 330, gate: 'pill' },   // gate：突破到下一境界需要的道具
   { id: 'zhuji', name: '築基初期', xpToNext: 900 },        // index 9（id 沿用，舊存檔相容）
   { id: 'zhuji2', name: '築基中期', xpToNext: 1600 },
   { id: 'zhuji3', name: '築基後期', xpToNext: 2400 },
@@ -81,3 +81,7 @@ export const QUESTS = {
 };
 export const START_QUESTS = ['m1', 's1', 's2', 's3', 's4'];
 export const CH2_SIDE_QUESTS = ['s5', 's6'];        // 進入第二回（m8 發布）時一併發布
+// 章節鏈：last 完成後發布 first 與 sides、開放 unlock（quests.js 與讀檔補發共用）
+export const CHAPTER_CHAIN = [
+  { chapter: 2, last: 'm7', first: 'm8', sides: CH2_SIDE_QUESTS, unlock: 'dock' },
+];
