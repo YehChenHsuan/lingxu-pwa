@@ -522,6 +522,21 @@ function drawBattle() {
         onClick: () => act(isT ? { type: 'catch', item: it } : { type: 'item', item: it, target: bs.ally.active }), content: (cx, cy2, w) => { txt(ITEMS[it].name + ' ×' + n, cx, cy2 - 10, 38); txt(isT ? (b.isBoss ? '首領無法收服' : '收服率約 ' + ch + '%') : ITEMS[it].desc.slice(0, 12), cx, cy2 + 28, 22, { fill: '#fff8dc', lw: 6 }); } });
     });
     button('i_back', 340, y2 + 40, 400, 90, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 38, onClick: () => { b.menu = 'main'; } });
+  } else if (b.menu === 'switch' && !busy) {
+    // 換妖靈：列出隊伍中可上場的夥伴（每頁 4 隻）；倒下後強制換人時不能返回
+    const cand = bs.ally.party.map((m, i) => ({ m, i })).filter(o => o.i !== bs.ally.active && o.m.hp > 0);
+    const forced = !am || am.hp <= 0, pages = Math.max(1, Math.ceil(cand.length / 4));
+    b.swPage = clamp(b.swPage || 0, 0, pages - 1);
+    cand.slice(b.swPage * 4, b.swPage * 4 + 4).forEach((o, k) => {
+      const M = MONSTERS[o.m.species], mh = stats(o.m, bs.realmBonus || bonus()).hp;
+      button('sw' + o.i, 30 + (k % 2) * 515, cy - 10 + Math.floor(k / 2) * 100, 505, 90, { color: ELEMENT_COLOR[M.element], dark: '#2b3a55', label: M.name + ' Lv.' + o.m.level, sub: 'HP ' + Math.ceil(o.m.hp) + ' / ' + mh, size: 38, onClick: () => act({ type: 'switch', to: o.i }) });
+    });
+    if (!cand.length) txt('沒有可以上場的夥伴了', 540, cy + 60, 40, { fill: INK, stroke: null });
+    if (pages > 1) {
+      button('sw_p', 30, y2 + 10, 150, 100, { color: '#9fd6ff', dark: '#4f94c9', label: '◀', size: 36, disabled: b.swPage <= 0, onClick: () => { b.swPage--; } });
+      button('sw_n', 900, y2 + 10, 150, 100, { color: '#9fd6ff', dark: '#4f94c9', label: '▶', size: 36, disabled: b.swPage >= pages - 1, onClick: () => { b.swPage++; } });
+    }
+    if (!forced) button('sw_back', 340, y2 + 10, 400, 100, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; b.swPage = 0; } });
   } else if (busy) { txt('▼', 1000, my + 120 + Math.sin(K.TIME * 6) * 6, 30, { fill: INK, stroke: null }); }
 }
 function infoCard(x, y, m, mh, hp, ally) {
