@@ -1,11 +1,11 @@
 // 場景與介面。遊戲規則全部在 js/logic/*（純函式），這裡只負責呼叫、播放事件與繪製。
 import { cv, ctx, TAU, INK, clamp, lerp, easeOut, easeBack, easeInOut, rnd, K, V, resize, rr, txt, wrap, panel, bar, starPath, IMG, loadImages, sprite, background,
-  UI, button, hitTest, FX, burst, ring, pop, shake, updateFX, shakeOffset, drawFX, TR, go, updateTR, drawTR, AU, audioInit, setMuted, SFX, playBGM, playJingle } from './engine.js';
+  img, UI, button, hitTest, FX, burst, ring, pop, shake, updateFX, shakeOffset, drawFX, TR, go, updateTR, drawTR, AU, audioInit, setMuted, SFX, playBGM, playJingle } from './engine.js';
 import { MONSTERS, ELEMENT_NAME, ELEMENT_COLOR, BEATS, STARTERS } from '../data/monsters.js';
 import { SKILLS } from '../data/skills.js';
 import { REALMS, ITEMS, AREAS, SHOP, QUESTS, RECIPES } from '../data/world.js';
 import { STORY } from '../data/stories.js';
-import { CHAPTERS, HUBS, FINAL_CHAPTER } from '../data/chapters.js';
+import { CHAPTERS, HUBS, FINAL_CHAPTER, SPEAKERS } from '../data/chapters.js';
 import { stats, createMonster, gainXp, xpToLevel } from './logic/monster.js';
 import { startBattle, resolveTurn } from './logic/battle.js';
 import { catchChance } from './logic/capture.js';
@@ -17,7 +17,7 @@ import { newGame, addMonster, healAll, useItem, buyItem, consumeItem, serialize,
 
 const SAVE_KEY = 'lingxu.save.v1';
 const rng = () => Math.random();
-const WHO = { hero: ['沈青禾', 'hero'], lulu: ['錄錄', 'lulu'], suyao: ['蘇瑤', 'suyao'], mayor: ['秦鎮長', null], shop: ['阿福', null], healer: ['藥鋪掌櫃', null], boss: ['蝕心蛟', 'blightjiao'], mystery: ['黑衣人', null], narr: ['', null], boatman: ['老錨', 'boatman'] };
+const WHO = { hero: ['沈青禾', 'hero'], lulu: ['錄錄', 'lulu'], suyao: ['蘇瑤', 'suyao'], mayor: ['秦鎮長', null], shop: ['阿福', null], healer: ['藥鋪掌櫃', null], boss: ['蝕心蛟', 'blightjiao'], mystery: ['黑衣人', null], narr: ['', null], boatman: ['老錨', 'boatman'], ...SPEAKERS };
 // ── 章節查詢（全部讀 data/chapters.js）──
 const chOfArea = a => CHAPTERS.find(c => c.areas.some(x => x.id === a)) || CHAPTERS[0];
 const chOfHub = h => CHAPTERS.find(c => c.hub === h) || CHAPTERS[0];
@@ -28,6 +28,8 @@ const chOpen = c => !c.unlock || !!(G() && G().flags[c.unlock]);
 const areaOpen = a => { const m = areaMeta(a); return chOpen(chOfArea(a)) && (!m.unlock || !!G().flags[m.unlock]); };
 const curChapter = () => [...CHAPTERS].reverse().find(chOpen) || CHAPTERS[0];
 const ANIM_IMG = Object.entries(window.ANIMS || {}).flatMap(([sp, m]) => ['walk', 'hop'].filter(a => m[a]).map(a => 'anim_' + sp + '_' + a));
+// 開機只載入核心（標題、主角、第一回、起始妖靈）；其他章節的圖第一次畫到時才下載
+const CORE_IMG = ['bg_title', 'hero', 'lulu', 'suyao', 'cauldron', 'bg_town', 'bg_forest', 'bg_valley', 'pano_forest', 'pano_valley', ...STARTERS, ...STARTERS.flatMap(s => ['anim_' + s + '_walk', 'anim_' + s + '_hop'])].filter(id => !id.startsWith('anim_') || ANIM_IMG.includes(id));
 const ALL_IMG = [...new Set([...ANIM_IMG, 'bg_title', 'hero', 'lulu', 'suyao', 'cauldron', ...Object.values(HUBS).flatMap(h => [h.bg, ...h.npcs.map(n => n.img).filter(Boolean)]), ...Object.values(AREAS).flatMap(a => [a.bg, 'pano_' + a.id]), ...Object.keys(MONSTERS)])];
 
 // ═══════════════ 全域狀態 ═══════════════
@@ -110,11 +112,12 @@ const fmt = s => s.replace(/\{hero\}/g, hero() ? hero().name : '沈青禾');
 function toTown() { toHub(S.area ? areaHub(S.area) : (HUBS[G() && G().location] ? G().location : 'town')); }
 function toHub(id) {
   if (!G()) return; if (!HUBS[id] || !chOpen(chOfHub(id))) id = 'town';
-  S.scene = 'town'; S.hub = id; S.area = null; S.game = { ...G(), location: id }; playBGM('town'); save();
+  prefetchChapter(chOfHub(id)); S.scene = 'town'; S.hub = id; S.area = null; S.game = { ...G(), location: id }; playBGM('town'); save();
   // 舊存檔補播：已開放但還沒看過開場的章節
   for (const c of CHAPTERS) if (c.intro && chOpen(c) && !G().flags[c.introSeen]) { setFlag(c.introSeen); queueStory(c.intro); }
   const hc = chOfHub(id); if (hc.hubFirst && !G().flags[hc.hubSeen]) { setFlag(hc.hubSeen); queueStory(hc.hubFirst); }
 }
+function prefetchChapter(c) { const ids = [HUBS[c.hub].bg, ...HUBS[c.hub].npcs.map(n => n.img), ...c.areas.flatMap(a => [AREAS[a.id].bg, 'pano_' + a.id, ...AREAS[a.id].table.map(t => t[0])]), c.boss && c.boss.img]; ids.filter(Boolean).forEach(img); }
 function toArea(id) {
   if (!G()) return; if (!AREAS[id] || !areaOpen(id)) return toTown();
   S.scene = 'area'; S.area = id; S.game = { ...G(), location: id }; playBGM('explore'); save();
@@ -416,8 +419,14 @@ function drawTown() {
 function tag(label, x, y) { ctx.font = '900 34px ' + 'sans-serif'; const w = ctx.measureText(label).width + 50; rr(x - w / 2, y - 26, w, 52, 26); ctx.fillStyle = 'rgba(43,58,85,.85)'; ctx.fill(); txt(label, x, y + 1, 34, { fill: '#ffe9a8', stroke: null }); }
 
 // 探索：橫向捲動全景＋夥伴走路動畫（程序化擠壓伸展、上下彈跳、揚塵、張望、跳躍）
+// 全景下方補地面：取全景最下緣的平均色（每張圖只算一次）
+const PANO_GROUND = {};
+function panoGround(id) {
+  if (PANO_GROUND[id]) return PANO_GROUND[id]; const im = img(id); if (!im) return '#a7d58b';
+  try { const c = document.createElement('canvas'); c.width = 32; c.height = 4; const x = c.getContext('2d'); x.drawImage(im, 0, im.height - 8, im.width, 8, 0, 0, 32, 4); const d = x.getImageData(0, 0, 32, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return PANO_GROUND[id] = 'rgb(' + (r / n | 0) + ',' + (g / n | 0) + ',' + (b / n | 0) + ')'; } catch (e) { return '#a7d58b'; }
+}
 function drawPano(id, fallback, y0, y1, scroll) {
-  const im = IMG[id]; if (!im) { background(fallback); return; }
+  const im = img(id); if (!im) { background(fallback); return; }
   const h = y1 - y0, s = h / im.height, w = im.width * s;
   ctx.fillStyle = '#9fd6ff'; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
   ctx.imageSmoothingQuality = 'high';
@@ -432,7 +441,7 @@ function drawArea() {
   // 全景的路面約在圖高 89% 處：讓路面對齊夥伴腳下；全景下方以地面色補滿
   const panoBot = pyTop + (groundY + 12 - pyTop) / .89;
   drawPano('pano_' + S.area, A.bg, pyTop, panoBot, S.scroll);
-  if (IMG['pano_' + S.area]) { ctx.fillStyle = { forest: '#a7d58b', valley: '#d8a06e', cloudpath: '#e9e2cf' }[S.area] || '#a7d58b'; ctx.fillRect(V.x0, panoBot - 2, V.x1 - V.x0, V.y1 - panoBot + 2); }
+  if (img('pano_' + S.area)) { ctx.fillStyle = panoGround('pano_' + S.area); ctx.fillRect(V.x0, panoBot - 2, V.x1 - V.x0, V.y1 - panoBot + 2); }
   // 前景景深：飄動的光點／花瓣
   for (let i = 0; i < 14; i++) { const px = ((i * 197 - S.scroll * (1.6 + (i % 3) * .3)) % 1300 + 1300) % 1300 - 110, py = groundY - 520 + (i * 131) % 600 + Math.sin(K.TIME * 1.3 + i) * 20; ctx.globalAlpha = .55; ctx.fillStyle = S.area === 'valley' ? '#ffb070' : S.area === 'cloudpath' ? '#ffffff' : '#d9ffb0'; ctx.beginPath(); ctx.arc(px, py, 5 + (i % 4) * 2, 0, TAU); ctx.fill(); }
   ctx.globalAlpha = 1;
@@ -448,7 +457,7 @@ function drawArea() {
     const sx = 1 + (walking ? (1 - step) * .08 : Math.sin(t * 2.4) * .015), sy = 1 - (walking ? (1 - step) * .08 : Math.sin(t * 2.4) * .015) + idleHop * .04;
     const hasAnim = !!((window.ANIMS || {})[lead.species]), px = 540 + (walking && !hasAnim ? Math.sin(S.petT * 5.5) * 10 : 0), py = groundY - (hasAnim ? 0 : step * 34) - idleHop * 70;
     ctx.save(); ctx.translate(px, py); ctx.rotate(walking ? Math.sin(S.petT * 11) * .06 : 0); ctx.translate(-px, -py);
-    const am = (window.ANIMS || {})[lead.species], strip = am && IMG['anim_' + lead.species + (walking ? '_walk' : '_hop')];
+    const am = (window.ANIMS || {})[lead.species], strip = am && img('anim_' + lead.species + (walking ? '_walk' : '_hop'));
     if (am && strip && (walking || idleHop > 0)) {
       // 連續動作圖（側面朝右）：走路逐格播放；待機跳躍用 hop 格
       const n = walking ? am.walk : am.hop, fi = walking ? Math.floor(S.petT * 9) % n : (idleHop > .5 ? n - 1 : 0), h = 300, w = h * am.fw / am.fh;
@@ -568,8 +577,8 @@ function sheetParty(X) {
   txt('出戰隊伍（最多 3 隻，第一隻先上場）', 80, y, 34, { align: 'left', fill: '#7a6a50', stroke: null }); y += 40;
   g.party.forEach((m, i) => { monCard('pm' + m.uid, m, 60, y, 960, 170, { selected: S.sel === m.uid, tag: i === 0 ? '首發' : '', onClick: () => { S.sel = m.uid; } }); y += 186; });
   y += 10; txt('靈寵袋（' + g.bag.length + '）', 80, y, 34, { align: 'left', fill: '#7a6a50', stroke: null }); y += 40;
-  const maxRows = Math.floor((X.bot - 260 - y) / 150);
-  g.bag.slice(0, Math.max(0, maxRows) * 2).forEach((m, i) => { monCard('bm' + m.uid, m, 60 + (i % 2) * 485, y + ((i / 2) | 0) * 150, 475, 136, { selected: S.sel === m.uid, onClick: () => { S.sel = m.uid; } }); });
+  const maxRows = Math.max(1, Math.floor((X.bot - 350 - y) / 150));
+  pager('bagPage', g.bag, maxRows * 2, X.bot - 330).forEach((m, i) => { monCard('bm' + m.uid, m, 60 + (i % 2) * 485, y + ((i / 2) | 0) * 150, 475, 136, { selected: S.sel === m.uid, onClick: () => { S.sel = m.uid; } }); });
   if (S.sel !== null) {
     const inP = g.party.findIndex(m => m.uid === S.sel), inB = g.bag.findIndex(m => m.uid === S.sel), m = inP >= 0 ? g.party[inP] : g.bag[inB]; if (!m) return;
     const st = stats(m, bonus()), by = X.bot - 230; panel(50, by, 980, 220, 36, { top: '#2b3a55', bot: '#1e2a44', inner: false });
@@ -583,20 +592,33 @@ function sheetParty(X) {
     B2.forEach(([l, fn], i) => button('pa' + i, 70 + i * 240, by + 128, 225, 80, { layer: 1, color: '#ffd36a', dark: '#c98a1e', label: l, size: 32, onClick: fn }));
   }
 }
+// 清單分頁：回傳本頁項目並在 y 畫「◀ 頁碼 ▶」
+function pager(key, list, perPage, y) {
+  const pages = Math.max(1, Math.ceil(list.length / perPage)); S[key] = clamp(S[key] || 0, 0, pages - 1);
+  if (pages > 1) {
+    button(key + '_p', 60, y, 150, 80, { layer: 1, color: '#9fd6ff', dark: '#4f94c9', label: '◀', size: 36, disabled: S[key] <= 0, onClick: () => { S[key]--; } });
+    txt((S[key] + 1) + '/' + pages, 290, y + 38, 32, { fill: INK, stroke: null });
+    button(key + '_n', 370, y, 150, 80, { layer: 1, color: '#9fd6ff', dark: '#4f94c9', label: '▶', size: 36, disabled: S[key] >= pages - 1, onClick: () => { S[key]++; } });
+  }
+  return list.slice(S[key] * perPage, S[key] * perPage + perPage);
+}
 function sheetDex(X) {
-  const ids = Object.keys(MONSTERS), g = G(), cols = 3, w = 300, h = 260, seen = Object.keys(g.dex.seen).length, caught = Object.keys(g.dex.caught).length;
+  // 分頁：每頁 12 隻（3×4），依章節順序；只有見過的才會下載圖片
+  const ids = Object.keys(MONSTERS), g = G(), cols = 3, per = 12, pages = Math.ceil(ids.length / per), seen = Object.keys(g.dex.seen).length, caught = Object.keys(g.dex.caught).length;
+  S.dexPage = clamp(S.dexPage || 0, 0, pages - 1);
   txt('已見 ' + seen + '　已收服 ' + caught + '　共 ' + ids.length, 540, X.top, 36, { fill: '#7a6a50', stroke: null });
-  const sc = Math.min(1, (X.bot - X.top - 60) / (Math.ceil(ids.length / cols) * (h + 14)));
-  ctx.save(); ctx.translate(540, X.top + 40); ctx.scale(sc, sc); ctx.translate(-540, 0);
-  ids.forEach((id, i) => {
-    const M = MONSTERS[id], x = 75 + (i % cols) * (w + 15), y = ((i / cols) | 0) * (h + 14), s = g.dex.seen[id], c = g.dex.caught[id];
+  const navY = X.bot - 110, gap = 14, w = 300, h = Math.min(260, (navY - X.top - 50 - gap * 3) / 4);
+  ids.slice(S.dexPage * per, S.dexPage * per + per).forEach((id, i) => {
+    const M = MONSTERS[id], x = 75 + (i % cols) * (w + 15), y = X.top + 40 + ((i / cols) | 0) * (h + gap), s = g.dex.seen[id], c = g.dex.caught[id];
     rr(x, y, w, h, 30); ctx.fillStyle = c ? '#fffaf0' : s ? '#eef1f7' : '#d5d9e5'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
-    if (s) sprite(M.img, x + w / 2, y + h - 70, 170, { shadow: false, tint: c ? null : 'brightness(0) opacity(.45)' }); else txt('？', x + w / 2, y + h / 2 - 20, 90, { fill: '#9aa3b8', stroke: null });
-    txt(s ? M.name : '？？？', x + w / 2, y + h - 36, 34, { serif: true, fill: INK, stroke: null });
+    if (s) sprite(M.img, x + w / 2, y + h - h * .27, h * .62, { shadow: false, tint: c ? null : 'brightness(0) opacity(.45)' }); else txt('？', x + w / 2, y + h / 2 - 20, h * .34, { fill: '#9aa3b8', stroke: null });
+    txt(s ? M.name : '？？？', x + w / 2, y + h - h * .14, Math.min(34, h * .14), { serif: true, fill: INK, stroke: null });
     if (M.fusionOnly) txt('鼎', x + 30, y + 34, 30, { fill: '#d0402e', stroke: null }); if (M.boss) txt('王', x + 30, y + 34, 30, { fill: '#7a2bd0', stroke: null });
     elemBadge(M.element, x + w - 34, y + 34, 22);
   });
-  ctx.restore();
+  button('dex_prev', 70, navY, 280, 96, { layer: 1, color: '#9fd6ff', dark: '#4f94c9', label: '上一頁', size: 36, disabled: S.dexPage <= 0, onClick: () => { S.dexPage--; } });
+  txt((S.dexPage + 1) + ' / ' + pages, 540, navY + 44, 40, { fill: INK, stroke: null });
+  button('dex_next', 730, navY, 280, 96, { layer: 1, color: '#9fd6ff', dark: '#4f94c9', label: '下一頁', size: 36, disabled: S.dexPage >= pages - 1, onClick: () => { S.dexPage++; } });
 }
 function sheetFuse(X) {
   const f = S.fuse, g = G(), all = allMons(), get = u => all.find(m => m.uid === u);
@@ -624,7 +646,7 @@ function sheetFuse(X) {
     button('fz_go', 290, cy + 340, 500, 140, { layer: 1, color: '#ff9a6a', dark: '#c9522a', label: '開爐煉化', size: 54, pulse: true, disabled: g.party.length + g.bag.length < 2, onClick: doFuse });
   } else txt('點下方妖靈放進鼎的左右兩格', 540, cy + 310, 36, { fill: '#7a6a50', stroke: null });
   const ly = cy + 500, list = all.filter(m => m.uid !== f.a && m.uid !== f.b);
-  list.slice(0, Math.floor((X.bot - ly) / 140) * 2).forEach((m, i) => monCard('fm' + m.uid, m, 60 + (i % 2) * 485, ly + ((i / 2) | 0) * 140, 475, 128, { onClick: () => { if (!f.a) f.a = m.uid; else if (!f.b) f.b = m.uid; else f.b = m.uid; } }));
+  pager('fusePage', list, Math.max(2, Math.floor((X.bot - ly - 90) / 140) * 2), X.bot - 86).forEach((m, i) => monCard('fm' + m.uid, m, 60 + (i % 2) * 485, ly + ((i / 2) | 0) * 140, 475, 128, { onClick: () => { if (!f.a) f.a = m.uid; else if (!f.b) f.b = m.uid; else f.b = m.uid; } }));
   if (f.a || f.b) button('fz_clr', 60, cy + 160, 200, 90, { layer: 1, color: '#e0e4ee', dark: '#8e94a8', label: '清空', size: 34, onClick: () => { f.a = f.b = null; } });
 }
 function sheetBag(X) {
@@ -685,7 +707,7 @@ function sheetMap(X) {
     { id: c.hub, name: HUBS[c.hub].name, hub: true, open: chOpen(c), cond: c.lockText || '' },
     ...c.areas.map(a => ({ id: a.id, name: AREAS[a.id].name, open: areaOpen(a.id), cond: (!chOpen(c) ? c.lockText : a.lockText) || '' })) ] }));
   if (CHAPTERS.length < FINAL_CHAPTER) groups.push({ ch: '第' + '一二三四五六七八九十'[CHAPTERS.length] + '回', list: [{ id: 'soon', name: '？？？', open: false, cond: '製作中，敬請期待' }] });
-  const per = Math.max(150, Math.min(250, (X.bot - X.top) / groups.length));
+  const per = Math.max(118, Math.min(250, (X.bot - X.top) / groups.length));
   let y = X.top;
   for (const grp of groups) {
     txt(grp.ch, 80, y + 18, 34, { align: 'left', serif: true, fill: '#a0611e', stroke: null }); y += 44;
@@ -778,7 +800,7 @@ S.api = { buy: id => { const r = buyItem(G(), id); if (r.ok) S.game = r.state; r
 resize(); requestAnimationFrame(frame);
 try { if (JSON.parse(localStorage.getItem('lingxu.muted') || 'false')) setMuted(true); } catch (e) { }
 if (/[?&]mute=1/.test(location.search)) { setMuted(true); AU.forceMute = true; }   // 自動化測試用：全程靜音
-let n = 0; loadImages(ALL_IMG, () => { S.load = ++n / ALL_IMG.length; }).then(() => { S.scene = 'title'; playBGM('title'); });
+let n = 0; loadImages(CORE_IMG, () => { S.load = ++n / CORE_IMG.length; }).then(() => { S.scene = 'title'; playBGM('title'); });
 // 開發時（localhost）預設不啟用 SW，避免快取到舊檔；加 ?sw=1 可測試離線與安裝
 const devHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), wantSW = !devHost || /[?&]sw=1/.test(location.search);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

@@ -41,10 +41,11 @@ export function run({ test, warns, mulberry32, weightedPick, bestPower, simBoss,
     const r = notify(s, { type: 'realm' });
     assert.ok(r.completed.includes('m7')); assert.ok(['m8', 's5', 's6'].every((q) => r.state.quests.active.includes(q))); assert.equal(r.state.flags.dock, true);
   });
-  test('境界：築基之後照常升級，金丹停住、存檔不含 Infinity', () => {
+  test('境界：築基之後照常升級，遇到突破關卡停住、存檔不含 Infinity', () => {
     let h = { name: 'x', realm: 9, cultivation: 0, stones: 0 };
     h = addCultivation(h, 900).hero; assert.equal(h.realm, 10);
-    h = addCultivation(h, 99999).hero; assert.equal(REALMS[h.realm].name, '金丹期');
+    h = addCultivation(h, 99999).hero; assert.equal(REALMS[h.realm].name, '築基後期', '築基後期有結丹關卡，修為滿了要停住');
+    assert.equal(h.cultivation, REALMS[h.realm].xpToNext);
     assert.ok(!serialize({ ...newGame('a'), hero: h }).includes('Infinity'));
   });
   test('第二回首領：旗標各自獨立', () => {

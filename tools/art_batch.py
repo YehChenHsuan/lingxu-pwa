@@ -41,7 +41,9 @@ def run(item, provider):
         cmd += ["--model", item.get("model", "gemini-3.8-flash-medium"), "--prompt", pr]
     t = time.time()
     for attempt in range(2):
-        if attempt and provider != "codex": cmd = cmd + ["--overwrite"]
+        if attempt and provider != "codex":   # Antigravity 第一個模型沒產出時，換另一個模型重試
+            cmd = cmd + ["--overwrite"]
+            if "--model" in cmd: cmd[cmd.index("--model") + 1] = "gemini-4-argon-medium"
         if provider == "codex" and out.exists(): out.unlink()
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         if r.returncode == 0 and out.exists():

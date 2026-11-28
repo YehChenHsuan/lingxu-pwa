@@ -25,6 +25,23 @@
 | 連續動作圖批次（17 隻） | 動畫 | Codex gpt-image 經本機 sprite-gen（`tools/anim_batch.py`：橫條圖→依透明間隙切格→腳底對齊） | `assets/anim/<物種>/` → `assets/img/anim_*.webp` | 完成；Codex 工作環境內 CLI 未登入，三個 Codex 代理批次改由本機流程完成 |
 | 第二回與存檔遷移審查 | 審查員 | Codex（read-only） | `artifacts/reports/review-ch2-codex.md` | 3 項，全部修正 |
 
+## 第三～十回（完整篇章，2026-11-28 晚）
+
+| 任務 | 擔任角色 | 引擎／模型 | 產出 | 狀態 |
+|---|---|---|---|---|
+| 章節資料化重構、境界延伸到化神期、延遲載入、分頁、整合與實測 | 主控 | Claude Opus 5.5 | `data/chapters.js`、`js/logic/realm.js`、`js/main.js`、`js/engine.js` | 完成 |
+| 第三～十回企劃（世界觀推進、NPC、妖靈陣容、首領） | 企劃 | Claude Sonnet 子代理 | `data/campaign_plan.json` | 完成 |
+| 第三～十回劇本（每回 14 場景，三位編劇分段寫） | 編劇 | Claude Sonnet 子代理 ×3 | `data/story3.js`～`story10.js` | 完成 |
+| 資料產生器與首領自動調參 | 主控 | Claude Opus 5.5 | `tools/gen_campaign.mjs`、`tools/tune_bosses.mjs`、`tools/boss_tune.json` | 完成；無剋制隊伍勝率約 80%、帶剋制約 97% |
+| 新角色與妖靈 64 張 | 角色美術 | Codex gpt-image（sprite-gen） | `assets/raw/` | 完成 |
+| 場景與全景 24 張 | 場景美術 | Antigravity → 13 張由 Codex 備援 | `assets/raw/` | 完成（Antigravity 疑似額度用盡，連續未產出） |
+| 新妖靈連續動作圖 48 組 | 動畫 | Codex gpt-image 經本機 sprite-gen | `assets/anim/` | 完成 |
+| 全篇章審查 | 審查員 | Codex（read-only） | `artifacts/reports/review-campaign-codex.md` | 回報項目已修正（SW 舊快取、缺 WebP、地圖溢出→分頁） |
+| 全篇驗收 | 主控 | `tools/sim_campaign.mjs`（3 組種子全篇通關）、`tools/sim_bosses.mjs`、瀏覽器機器人 `tools/playbot.js` | — | 完成 |
+
+- Antigravity 出圖失敗時不要一直重試：改走 `tools/bg_codex.py`，Codex 直接出不去背的背景圖。
+- 新章節不用升存檔版本：`catchUpChapters` 每次讀檔都會補發已解鎖章節的任務與旗標。
+
 ## 學到的事（下次照做）
 - Codex sprite-gen 附參考圖時預設改用洋紅去背，會把整張圖去光；要加 `--alpha-mode native`（已寫進 `tools/art_batch.py`）。
 - Windows 主控台是 cp950，Python 批次腳本印出含特殊字元的路徑會崩潰；背景執行一律加 `PYTHONIOENCODING=utf-8`。

@@ -56,6 +56,9 @@ export function starPath(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++
 
 // ─────────── 圖片 ───────────
 export const IMG = {};
+const PENDING = {};
+// 延遲載入：畫面第一次用到某張圖時才下載；下載期間先畫佔位
+export function img(id) { if (!id) return null; const im = IMG[id]; if (im) return im; if (!PENDING[id]) { PENDING[id] = 1; const x = new Image(); x.decoding = 'async'; x.onload = () => { IMG[id] = x; }; x.src = 'assets/img/' + id + '.webp'; } return null; }
 export function loadImages(ids, onEach) {
   return Promise.all(ids.map(id => new Promise(res => {
     const im = new Image(); im.decoding = 'async';
@@ -65,7 +68,7 @@ export function loadImages(ids, onEach) {
 }
 // 畫圖（置中、底部對齊），找不到圖就畫佔位
 export function sprite(id, x, y, h, o = {}) {
-  const im = IMG[id];
+  const im = img(id);
   ctx.save(); ctx.translate(x, y); if (o.flip) ctx.scale(-1, 1); if (o.sx || o.sy) ctx.scale(o.sx || 1, o.sy || 1); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
   if (o.shadow !== false) { ctx.fillStyle = 'rgba(20,30,60,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, h * .32, h * .07, 0, 0, TAU); ctx.fill(); }
   if (im) { const w = h * im.width / im.height; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if (o.tint) { ctx.filter = o.tint; } ctx.drawImage(im, -w / 2, -h, w, h); ctx.filter = 'none'; }
@@ -73,7 +76,7 @@ export function sprite(id, x, y, h, o = {}) {
   ctx.restore();
 }
 export function background(id, o = {}) {
-  const im = IMG[id], w = V.x1 - V.x0, h = V.y1 - V.y0;
+  const im = img(id), w = V.x1 - V.x0, h = V.y1 - V.y0;
   if (im) { ctx.imageSmoothingQuality = 'high'; const s = Math.max(w / im.width, h / im.height), dw = im.width * s, dh = im.height * s; ctx.drawImage(im, V.x0 + (w - dw) / 2, V.y0 + (h - dh) * .3, dw, dh); }
   else { const g = ctx.createLinearGradient(0, V.y0, 0, V.y1); g.addColorStop(0, '#8fd3f4'); g.addColorStop(1, '#d9f2c2'); ctx.fillStyle = g; ctx.fillRect(V.x0, V.y0, w, h); }
   if (o.dim) { ctx.fillStyle = o.dim; ctx.fillRect(V.x0, V.y0, w, h); }

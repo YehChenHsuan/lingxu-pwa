@@ -20,6 +20,16 @@
 | pano_cloudpath | 探索橫向全景 | Antigravity gemini-4-argon-medium | 同上（第一個模型未產出，換模型） |
 | anim_<物種>_walk／_hop（18 組） | 探索連續動作圖：走路 4 格、跳躍 2 格 | Codex gpt-image（焰尾狸由 Codex 代理經 sprite-gen；其餘 17 組經本機 `tools/anim_batch.py` 呼叫 sprite-gen） | 以原立繪為參考圖，側面朝右 |
 
+## 第三～十回（正式版完整篇章，2026-11-28）
+| 素材 | 內容 | 來源 | 備註 |
+|---|---|---|---|
+| 8 位新 NPC（ayi、dandan、moelder、dier、aqi、shiqing、starelder、xiaozhu） | 各回據點角色 | Codex gpt-image（sprite-gen native alpha，`--ref hero.png` 統一畫風） | |
+| 48 隻野生／配方妖靈、8 隻首領 | 第三～十回妖靈（每回野生 4、配方 2、首領 1） | Codex gpt-image | 由 `data/campaign_plan.json` 的外觀描述產生 |
+| 8 個據點背景、8 個區域背景、8 張探索全景 | 第三～十回場景 | Antigravity gemini-3.8-flash-medium／gemini-4-argon-medium；其中 13 張 Antigravity 連續「沒有產出圖片」，改由 Codex 備援重畫（`tools/bg_codex.py`） | Codex 備援：bg_blackmarket、bg_lanternalley、bg_pillarbase、bg_pillarruins、bg_ruincamp、bg_skysummit、bg_starobs、bg_starsea、pano_lanternalley、pano_pillarruins、pano_skysummit、pano_starsea、pano_windcanyon |
+| anim_<物種>_walk／_hop（新增 48 組） | 新妖靈探索動作圖 | Codex gpt-image 經本機 sprite-gen（`tools/anim_follow.py` 跟著立繪產出接著做） | 首領不做動作圖（只在首領戰出現） |
+
+延遲載入：開機只載入第一回所需的核心圖（Service Worker 預快取），其餘章節圖在進入據點時預先下載，之後由 SW 執行期快取，離線可玩已去過的章節。
+
 ## 轉檔
 `python tools/build_assets.py`：清除淡雜點與漂浮碎片 → 裁透明邊 → 縮到顯示尺寸（角色 480–640px 高、背景 720×1290）→ 加白色貼紙描邊 → WebP（角色 q84、alpha 無損；背景 q74）。
 原圖 39.2 MB → 遊戲用靜態圖 1.93 MB（4.9%）；連續動作圖集 18 組共 2.7 MB。PWA 圖示為 256 色 PNG（108 KB）。

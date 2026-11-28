@@ -145,7 +145,11 @@ def write_sw():
     files = ["./", "index.html", "manifest.webmanifest", "js/audio-files.js", "js/anims.js"]
     for p in sorted((ROOT / "js").rglob("*.js")): files.append(p.relative_to(ROOT).as_posix())
     for p in sorted((ROOT / "data").glob("*.js")): files.append(p.relative_to(ROOT).as_posix())
-    for p in sorted(OUT.glob("*.webp")): files.append(p.relative_to(ROOT).as_posix())
+    # 只預快取核心圖片（標題、主角、第一回、起始妖靈）；其他章節的圖第一次載入時由 SW 自動補進快取
+    core = {"bg_title", "hero", "lulu", "suyao", "cauldron", "bg_town", "bg_forest", "bg_valley", "pano_forest", "pano_valley", "moss", "emberkit", "dewfrog",
+            *[f"anim_{s}_{a}" for s in ("moss", "emberkit", "dewfrog") for a in ("walk", "hop")]}
+    for p in sorted(OUT.glob("*.webp")):
+        if p.stem in core: files.append(p.relative_to(ROOT).as_posix())
     for p in sorted(ICON.glob("*.png")): files.append(p.relative_to(ROOT).as_posix())
     files = list(dict.fromkeys(f for f in files if f != "js/audio-files.js" or True))
     import hashlib

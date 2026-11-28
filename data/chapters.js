@@ -31,3 +31,9 @@ export const CHAPTERS = [
       before: 'boss2_before', after: 'boss2_after', label: '迎戰蝕羽鵬', appear: '狂風驟起' } },
 ];
 export const FINAL_CHAPTER = 10;   // 全篇回數；尚未製作的回數在地圖上顯示「製作中」
+
+// ── 第三～十回 ──
+import { CAMPAIGN } from './campaign.js';
+Object.assign(HUBS, CAMPAIGN.HUBS);
+CHAPTERS.push(...CAMPAIGN.CHAPTERS);
+export const SPEAKERS = CAMPAIGN.SPEAKERS;   // 各回 NPC 在對話框的名字與立繪

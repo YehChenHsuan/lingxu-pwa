@@ -39,6 +39,7 @@ function complete(s, id) {
     s.quests.progress[q.next] = 0;
   }
   const ch = CHAPTER_CHAIN.find((c) => c.first === q.next);
+  if (ch) s.flags[ch.unlock] = true;   // 開放下一回的據點
   if (ch) for (const sid of ch.sides) if (!s.quests.done[sid] && !s.quests.active.includes(sid)) { s.quests.active.push(sid); s.quests.progress[sid] = 0; }
   return reward;
 }

@@ -201,5 +201,541 @@
   "pano": true,
   "prompt": "wooden plank road along floating island cliffs above a sea of clouds, rope railings, pine trees, the plank road running horizontally across the lower third",
   "model": "gemini-4-argon-medium"
+ },
+ {
+  "id": "mirrorcrab",
+  "provider": "codex",
+  "out": "assets/raw/mirrorcrab.png",
+  "prompt": "Cute chibi creature, round crab with a polished bronze-mirror shell, sandy tan body, tiny claws held up, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "lotusbun",
+  "provider": "codex",
+  "out": "assets/raw/lotusbun.png",
+  "prompt": "Cute chibi creature, fluffy white bunny with a glowing pink lotus flower on its head, green leaf scarf, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "silvermoth",
+  "provider": "codex",
+  "out": "assets/raw/silvermoth.png",
+  "prompt": "Cute chibi creature, round silver moth with shimmering scale wings, fluffy white fur, small antennae, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "glowfly",
+  "provider": "codex",
+  "out": "assets/raw/glowfly.png",
+  "prompt": "Cute chibi creature, plump firefly bug with a warm orange lantern on its tail, tiny wings, rosy cheeks, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "lilydew",
+  "provider": "codex",
+  "out": "assets/raw/lilydew.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, graceful lotus spirit fawn with a lily-pad hat, dewdrop jewels, pink and jade green, floating on a leaf, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "prismcrab",
+  "provider": "codex",
+  "out": "assets/raw/prismcrab.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic crab with a faceted crystal-prism shell, rainbow light refracting, golden claws, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blightmirror",
+  "provider": "codex",
+  "out": "assets/raw/blightmirror.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, giant lake turtle with a round mirror-like shell showing warped reflections, teal body, ancient moss, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_village",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_village.png",
+  "prompt": "Vertical scene of a peaceful lakeside village at dusk called Yingyue, wooden houses with curved roofs, paper lanterns, small wooden docks with boats, a huge calm lake reflecting a pale moon, warm orange and soft teal colors, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_mirrorlake",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_mirrorlake.png",
+  "prompt": "Vertical scene of a magical mirror lake surrounded by reeds, the water surface reflects a second upside-down sky, floating lily pads, stepping stones, faint silver mist, soft blue and lavender colors, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_mirrorlake",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_mirrorlake.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a mirror-like lake with reed banks, wooden plank walkway and stepping stones forming a walkable path across the lower third, reflected clouds in the water, distant moonlit hills, cute storybook style"
+ },
+ {
+  "id": "ayi",
+  "provider": "codex",
+  "out": "assets/raw/ayi.png",
+  "prompt": "Chibi character sprite, teen girl ferry rower, short teal hair tied with a silver ribbon, sky-blue short jacket with white wave patterns, straw hat on back, holding a wooden oar, cheerful smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "mistotter",
+  "provider": "codex",
+  "out": "assets/raw/mistotter.png",
+  "prompt": "Cute chibi creature, round fluffy otter with fog-gray fur, tiny blue scarf, holding a seashell, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "tilebeetle",
+  "provider": "codex",
+  "out": "assets/raw/tilebeetle.png",
+  "prompt": "Cute chibi creature, chubby beetle carrying a terracotta roof tile on its back, brown body, tiny legs, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "coincat",
+  "provider": "codex",
+  "out": "assets/raw/coincat.png",
+  "prompt": "Cute chibi creature, cute lucky cat with a tail made of a string of copper coins, golden collar bell, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "teasprout",
+  "provider": "codex",
+  "out": "assets/raw/teasprout.png",
+  "prompt": "Cute chibi creature, round green tea-bud creature with tiny leaves on its head, steaming teacup patterns, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "goldpixiu",
+  "provider": "codex",
+  "out": "assets/raw/goldpixiu.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic golden pixiu lion-dragon cub with small flames on its mane, red and gold, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "teaturtle",
+  "provider": "codex",
+  "out": "assets/raw/teaturtle.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic turtle with a celadon porcelain teacup shell, steam rising, gentle golden trim, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blightlantern",
+  "provider": "codex",
+  "out": "assets/raw/blightlantern.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, large lion-shaped lantern guardian with a mane of paper lanterns, orange and red fur, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_market",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_market.png",
+  "prompt": "Vertical scene of a bustling cloud market on a floating island, colorful stalls with striped awnings, hanging red and yellow lanterns, cloud-white stone steps, steaming food carts, warm golden afternoon light, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_fogalley",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_fogalley.png",
+  "prompt": "Vertical scene of a foggy covered market corridor, rows of dim paper lanterns, wooden shop shutters, drifting soft white fog, a few scorched lanterns, warm amber and gray tones, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_fogalley",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_fogalley.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a lantern-lined fog corridor between old market shops, cobblestone path across the lower third, hanging lanterns and drifting fog, cute storybook style"
+ },
+ {
+  "id": "dandan",
+  "provider": "codex",
+  "out": "assets/raw/dandan.png",
+  "prompt": "Chibi character sprite, small child alchemist about 9 years old, oversized green robe sleeves, messy brown hair with a tiny pill-bottle hairpin, big satchel of herbs, sheepish grin, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "quillbee",
+  "provider": "codex",
+  "out": "assets/raw/quillbee.png",
+  "prompt": "Cute chibi creature, round golden bee with a pen-nib stinger, small spectacles, glittering wings, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "wickmoth",
+  "provider": "codex",
+  "out": "assets/raw/wickmoth.png",
+  "prompt": "Cute chibi creature, fluffy orange moth with candle-flame wing tips, cream-colored fur, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "inkjelly",
+  "provider": "codex",
+  "out": "assets/raw/inkjelly.png",
+  "prompt": "Cute chibi creature, cute translucent jellyfish filled with dark ink swirls, small blue ribbon tentacles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "inkstoad",
+  "provider": "codex",
+  "out": "assets/raw/inkstoad.png",
+  "prompt": "Cute chibi creature, plump toad with a stone inkstone on its back, gray-brown skin, tiny brush on its head, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "scrollfox",
+  "provider": "codex",
+  "out": "assets/raw/scrollfox.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic fox with a tail shaped like an unrolling scroll, ink-blue and white fur, flowing ink ribbons, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "lampquill",
+  "provider": "codex",
+  "out": "assets/raw/lampquill.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic glowing quill-spirit bird with a flame at its pen-tip tail, warm orange and gold feathers, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blightscroll",
+  "provider": "codex",
+  "out": "assets/raw/blightscroll.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, huge vine creature wrapped in ancient scrolls, green leafy body with paper tags, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_library",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_library.png",
+  "prompt": "Vertical scene of a grand old library pavilion on a floating island, tall bookshelves behind open wooden doors, hanging paper lamps, stone steps with scattered scrolls, warm candlelight and soft sunset colors, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_scrollcave",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_scrollcave.png",
+  "prompt": "Vertical scene of a cave filled with old scrolls and books, glowing ink-blue crystals, stacks of paper like stalagmites, hanging vines, soft golden lamplight, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_scrollcave",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_scrollcave.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a scroll-filled cave with bookshelf walls and glowing crystals, a stone and wooden-plank path across the lower third, cute storybook style"
+ },
+ {
+  "id": "moelder",
+  "provider": "codex",
+  "out": "assets/raw/moelder.png",
+  "prompt": "Chibi character sprite, elderly librarian with white beard and round spectacles, dark blue scholar robe with ink stains, holding a tall stack of scrolls, kind smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "warmpiper",
+  "provider": "codex",
+  "out": "assets/raw/warmpiper.png",
+  "prompt": "Cute chibi creature, small plump orange songbird with a flute-shaped beak, warm red chest feathers, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "reedkit",
+  "provider": "codex",
+  "out": "assets/raw/reedkit.png",
+  "prompt": "Cute chibi creature, tiny green mouse with a hollow reed tail, leaf hat, round ears, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "echogoat",
+  "provider": "codex",
+  "out": "assets/raw/echogoat.png",
+  "prompt": "Cute chibi creature, sturdy small mountain goat with curled horns, brown fur, stone-gray hooves, echo rings around it, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "dewspider",
+  "provider": "codex",
+  "out": "assets/raw/dewspider.png",
+  "prompt": "Cute chibi creature, cute round spider with silvery harp-string webs, dewdrops on its legs, light-blue body, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "shengdeer",
+  "provider": "codex",
+  "out": "assets/raw/shengdeer.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic young deer with antlers shaped like a bamboo sheng organ, jade green and cream fur, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "harpgoat",
+  "provider": "codex",
+  "out": "assets/raw/harpgoat.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic mountain goat with harp-string horns, earthy brown and gold, musical notes floating, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blighthawk",
+  "provider": "codex",
+  "out": "assets/raw/blighthawk.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, large hawk with flute-pipe feathers like organ pipes, iron-gray wings, silver beak, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_windpass",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_windpass.png",
+  "prompt": "Vertical scene of a windy mountain post station with prayer flags, wooden lookout hut, wind chimes, rocky cliffs and drifting white clouds, warm morning light, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_windcanyon",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_windcanyon.png",
+  "prompt": "Vertical scene of a windy mountain pass between two cliffs, long rope bridges, swirling wind ribbons, hanging bells and flutes made of bamboo, pale blue and gold colors, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_windcanyon",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_windcanyon.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a mountain pass with cliffs on both sides, a rocky trail and short rope bridges across the lower third, wind streaks in the sky, cute storybook style"
+ },
+ {
+  "id": "dier",
+  "provider": "codex",
+  "out": "assets/raw/dier.png",
+  "prompt": "Chibi character sprite, teen girl musician, long wavy mint-green hair, cream dress with golden musical-note patterns, holding a bamboo flute, small satchel, warm smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "maskshroom",
+  "provider": "codex",
+  "out": "assets/raw/maskshroom.png",
+  "prompt": "Cute chibi creature, small mushroom creature with a smiley-mask-shaped cap, cream and green, tiny stubby legs, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "lampcub",
+  "provider": "codex",
+  "out": "assets/raw/lampcub.png",
+  "prompt": "Cute chibi creature, round red paper-lantern creature with tiny paws, warm glowing belly, little tassels, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "lockmouse",
+  "provider": "codex",
+  "out": "assets/raw/lockmouse.png",
+  "prompt": "Cute chibi creature, small silver mouse hugging a tiny padlock chest, keys on its tail, big round ears, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "canaleel",
+  "provider": "codex",
+  "out": "assets/raw/canaleel.png",
+  "prompt": "Cute chibi creature, slender cute eel with dark blue skin, little whiskers, a tiny coin in its mouth, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "masktoad",
+  "provider": "codex",
+  "out": "assets/raw/masktoad.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic toad wearing layered festival masks, earthy brown skin with colorful paint, gold trim, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "moltenlock",
+  "provider": "codex",
+  "out": "assets/raw/moltenlock.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic beast with glowing red-hot chain armor, dark iron body, ember eyes, friendly face, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blightmastiff",
+  "provider": "codex",
+  "out": "assets/raw/blightmastiff.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, large armored mastiff with boulder-like plates on its back, brown fur, loyal sad eyes, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_blackmarket",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_blackmarket.png",
+  "prompt": "Vertical scene of a night black market with rows of glowing red and orange lanterns, narrow stalls with curtains, stacked crates, cobblestone ground, warm mysterious glow, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_lanternalley",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_lanternalley.png",
+  "prompt": "Vertical scene of a narrow lantern alley at night, stacked barrels and crates, hanging lanterns of many colors, drifting faint purple mist at the far end, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_lanternalley",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_lanternalley.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a lantern-lit back alley with crates and awnings, a stone path across the lower third, glowing lanterns, a faint purple mist in the distance, cute storybook style"
+ },
+ {
+  "id": "aqi",
+  "provider": "codex",
+  "out": "assets/raw/aqi.png",
+  "prompt": "Chibi character sprite, young fox-eared man, orange hair under a black cap with a lantern charm, patched brown coat with many pockets, holding a small notebook, sly smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "bronzegecko",
+  "provider": "codex",
+  "out": "assets/raw/bronzegecko.png",
+  "prompt": "Cute chibi creature, small bronze gecko with ancient patina patterns, green rust spots, clinging pose, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "flintbird",
+  "provider": "codex",
+  "out": "assets/raw/flintbird.png",
+  "prompt": "Cute chibi creature, small stout bird with a flint-stone beak, orange and gray feathers, sparks around, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "springsprite",
+  "provider": "codex",
+  "out": "assets/raw/springsprite.png",
+  "prompt": "Cute chibi creature, tiny water sprite shaped like a drop with a bubbling spring on its head, light blue, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "pillarchip",
+  "provider": "codex",
+  "out": "assets/raw/pillarchip.png",
+  "prompt": "Cute chibi creature, small rubble creature made of carved stone chips, soft gray, tiny glowing rune on its chest, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "ancientdrake",
+  "provider": "codex",
+  "out": "assets/raw/ancientdrake.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic baby dragon coiled around a small stone-pillar piece, bronze scales with runes, wise eyes, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "mistphoenix",
+  "provider": "codex",
+  "out": "assets/raw/mistphoenix.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic small phoenix with misty blue feathers and a tiny flame in its crest, cloud trails, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "blightroot",
+  "provider": "codex",
+  "out": "assets/raw/blightroot.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, giant guardian statue made of twisted tree roots and stone, mossy green body, glowing runes, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_ruincamp",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_ruincamp.png",
+  "prompt": "Vertical scene of an archaeology camp at the foot of a gigantic broken stone pillar, canvas tents, wooden crates, hanging lanterns, ancient carved stone blocks, warm dusty golden light, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_pillarruins",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_pillarruins.png",
+  "prompt": "Vertical scene of ancient pillar ruins, broken stone steps, giant carved murals on walls, moss and glowing runes, floating dust in sunbeams, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_pillarruins",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_pillarruins.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of ancient pillar ruins with massive carved columns and fallen stone arches, a stone walkway across the lower third, runes glowing, cute storybook style"
+ },
+ {
+  "id": "shiqing",
+  "provider": "codex",
+  "out": "assets/raw/shiqing.png",
+  "prompt": "Chibi character sprite, young female archaeologist, brown hair in a bun with a brush tucked in, khaki explorer outfit, goggles on forehead, large backpack with tools, excited smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "sandhare",
+  "provider": "codex",
+  "out": "assets/raw/sandhare.png",
+  "prompt": "Cute chibi creature, fluffy bunny covered in sparkling sand, golden-brown fur, tiny star freckles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "starcat",
+  "provider": "codex",
+  "out": "assets/raw/starcat.png",
+  "prompt": "Cute chibi creature, small orange cat with a comet-shaped tail, star patterns, curious eyes, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "dialowl",
+  "provider": "codex",
+  "out": "assets/raw/dialowl.png",
+  "prompt": "Cute chibi creature, round silver owl with an astrolabe disc on its chest, large golden eyes, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "moonbud",
+  "provider": "codex",
+  "out": "assets/raw/moonbud.png",
+  "prompt": "Cute chibi creature, cute butterfly with crescent-moon leaf wings, soft green glow, fluffy white body, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "dunecloud",
+  "provider": "codex",
+  "out": "assets/raw/dunecloud.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic fluffy beast carrying a tiny sand dune with clouds on its back, warm tan and white, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "astralpanther",
+  "provider": "codex",
+  "out": "assets/raw/astralpanther.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic young panther with star-orbit flame patterns on its fur, deep red and gold, glowing paws, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "shadetide",
+  "provider": "codex",
+  "out": "assets/raw/shadetide.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, large dark whale made of night-sea water with star-like speckles, deep indigo body, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_starobs",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_starobs.png",
+  "prompt": "Vertical scene of a high observatory platform on a floating island, brass astronomical instruments, round stone dome, deep blue starry sky with a huge moon, glowing lanterns, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_starsea",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_starsea.png",
+  "prompt": "Vertical scene of a sea of clouds under a starry night sky, floating stone steps, glowing star-shaped flowers, soft purple and deep blue colors, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_starsea",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_starsea.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a starry sea of clouds with floating islands, a glowing cloud-stone path across the lower third, shooting stars and a big moon, cute storybook style"
+ },
+ {
+  "id": "starelder",
+  "provider": "codex",
+  "out": "assets/raw/starelder.png",
+  "prompt": "Chibi character sprite, old stargazer with silver hair and long white beard, navy robe with golden star patterns, holding a small brass telescope, twinkling eyes, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
+ },
+ {
+  "id": "skyjelly",
+  "provider": "codex",
+  "out": "assets/raw/skyjelly.png",
+  "prompt": "Cute chibi creature, cute translucent jellyfish floating among clouds, pale blue body, rainbow-edged tentacles, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "steptortoise",
+  "provider": "codex",
+  "out": "assets/raw/steptortoise.png",
+  "prompt": "Cute chibi creature, small tortoise with a miniature stone staircase on its shell, patient eyes, brown and gray, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "skybell",
+  "provider": "codex",
+  "out": "assets/raw/skybell.png",
+  "prompt": "Cute chibi creature, small silver bird shaped like a wind bell, tiny golden clapper tail, soft glow, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "pinesquirrel",
+  "provider": "codex",
+  "out": "assets/raw/pinesquirrel.png",
+  "prompt": "Cute chibi creature, round squirrel with a big fluffy tail like a pine tree, carrying pine cones, brown and green, big glossy eyes, soft round shapes, bright warm colors, standing in a cheerful pose, full body, centered, transparent background, children's game art"
+ },
+ {
+  "id": "rainbowcrane",
+  "provider": "codex",
+  "out": "assets/raw/rainbowcrane.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic crane with rainbow-tipped feathers, pale blue and white, graceful long legs, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "elderpine",
+  "provider": "codex",
+  "out": "assets/raw/elderpine.png",
+  "prompt": "Rare evolved majestic but cute chibi creature, majestic tortoise with a tiny ancient pine tree growing on its shell, mossy green, wise eyes, sparkling aura, big glossy eyes, soft round shapes, gentle heroic pose, full body, centered, plain light background, children's game art"
+ },
+ {
+  "id": "mistcore",
+  "provider": "codex",
+  "out": "assets/raw/mistcore.png",
+  "prompt": "Large boss creature partially corrupted by drifting purple-black mist, giant floating orb core of swirling purple-black mist with a fiery red-orange heart, flame wisps, spiky mist crown, cute chibi style, imposing but not scary, suitable for children, sad glowing eyes, mist swirling around its body, full body, centered, plain light background"
+ },
+ {
+  "id": "bg_pillarbase",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_pillarbase.png",
+  "prompt": "Vertical scene of the base of a gigantic broken sky pillar, huge stone platform with carved runes, glowing light veins, floating islands around, warm golden light, cute storybook style, no characters"
+ },
+ {
+  "id": "bg_skysummit",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_skysummit.png",
+  "prompt": "Vertical scene of the summit above the clouds, long glowing stone stairs, sea of clouds below, a giant broken pillar stump with a gap at the top, sunrise colors, cute storybook style, no characters"
+ },
+ {
+  "id": "pano_skysummit",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_skysummit.png",
+  "pano": true,
+  "prompt": "Wide horizontal side-scrolling panorama of a sky summit, a glowing stone stairway and platforms forming a walkable path across the lower third, clouds below, a giant pillar towering in the background, cute storybook style"
+ },
+ {
+  "id": "xiaozhu",
+  "provider": "codex",
+  "out": "assets/raw/xiaozhu.png",
+  "prompt": "Chibi character sprite, tiny spirit child made of soft light, short white hair, pale gold robe with pillar patterns, floating on a small cloud, glowing stone-shard pendant, gentle smile, full body, front-facing, big expressive eyes, bright warm colors, plain light background, children's game art"
  }
 ]

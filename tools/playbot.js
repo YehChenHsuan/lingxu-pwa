@@ -40,8 +40,8 @@ function stepBot() {
     BOT.turns++; BOT.estSec += 5;
     if (b.menu === 'switch' || b.needSwitch) { const i = b.bs.ally.party.findIndex((m, k) => m.hp > 0 && k !== b.bs.ally.active); A.act({ type: 'switch', to: i }); return; }
     const am = b.bs.ally.party[b.bs.ally.active], foe = b.bs.foe.mon, fr = foe.hp / ST.stats(foe, 1).hp, it = S.game.items;
-    const want = !b.isBoss && !S.game.dex.caught[foe.species] && (S.game.party.length + S.game.bag.length) < 8;
-    if (want && fr < .5 && (it.tali_hi > 0 || it.tali > 0)) { A.act({ type: 'catch', item: it.tali_hi > 0 ? 'tali_hi' : 'tali' }); return; }
+    const want = !b.isBoss && !S.game.dex.caught[foe.species];
+    if (want && (fr < .5 || am.level > foe.level + 4) && (it.tali_hi > 0 || it.tali > 0)) { A.act({ type: 'catch', item: it.tali_hi > 0 ? 'tali_hi' : 'tali' }); return; }
     if (am.hp < maxHp(am) * .3 && it.heal_s > 0) { A.act({ type: 'item', item: 'heal_s', target: b.bs.ally.active }); return; }
     A.act({ type: 'skill', skill: pickSkill(b) }); return;
   }

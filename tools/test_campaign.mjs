@@ -1,7 +1,7 @@
 // 章節資料完整性：劇本 id 不重複、章節／據點／區域引用的場景都存在、章節鏈與任務一致、配方與技能引用正確
 import assert from 'node:assert/strict';
 import { STORY, STORY_PARTS } from '../data/stories.js';
-import { CHAPTERS, HUBS } from '../data/chapters.js';
+import { CHAPTERS, HUBS, SPEAKERS } from '../data/chapters.js';
 import { AREAS, QUESTS, CHAPTER_CHAIN, REALMS, ITEMS, RECIPES } from '../data/world.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SKILLS } from '../data/skills.js';
@@ -21,6 +21,10 @@ export function run({ test }) {
     for (const h of Object.values(HUBS)) for (const n of h.npcs) { const t = n.talk || {}; need.push(t.story, t.heal, ...(t.rotate || [])); }
     for (const a of Object.values(AREAS)) need.push(...(a.stories || []));
     for (const id of need.filter(Boolean)) assert.ok(STORY[id] && STORY[id].length, `缺少場景 ${id}`);
+  });
+  test('劇本說話者都有名字（含各回 NPC）', () => {
+    const known = new Set(['hero', 'lulu', 'suyao', 'mayor', 'shop', 'healer', 'boss', 'mystery', 'narr', 'boatman', ...Object.keys(SPEAKERS)]);
+    for (const [id, lines] of Object.entries(STORY)) for (const l of lines) if (!l.cmd) assert.ok(known.has(l.who), `${id} 的說話者 ${l.who} 沒有對應名字`);
   });
   test('章節鏈與任務一致', () => {
     for (const c of CHAPTERS) { assert.ok(QUESTS[c.first], c.first); assert.ok(QUESTS[c.last], c.last); assert.ok(HUBS[c.hub], c.hub); for (const a of c.areas) assert.ok(AREAS[a.id], a.id); }

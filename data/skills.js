@@ -25,3 +25,7 @@ export const SKILLS = {
   ironGale:     { id: 'ironGale', name: '鐵羽狂風', element: 'metal', power: 60, acc: .95, desc: '鐵灰色羽毛隨狂風射出。' },
   miasma:       { id: 'miasma', name: '黑霧侵蝕', element: 'water', power: 0, acc: .9, effect: { type: 'defDown', value: 1, target: 'foe' }, desc: '黑霧讓對手防禦下降一階。' },
 };
+
+// 第三～十回
+import { CAMPAIGN } from './campaign.js';
+Object.assign(SKILLS, CAMPAIGN.SKILLS);

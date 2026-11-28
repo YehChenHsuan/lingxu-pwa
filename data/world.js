@@ -1,4 +1,5 @@
 // 煉妖配方、境界、道具、區域、任務（lead 維護）
+import { CAMPAIGN } from './campaign.js';
 export const RECIPES = [
   { a: 'moss', b: 'bamboo', result: 'jadedeer' },
   { a: 'emberkit', b: 'bellfinch', result: 'azureqilin' },
@@ -21,8 +22,14 @@ export const REALMS = [
   { id: 'qi9', name: '練氣九層', xpToNext: 330, gate: 'pill' },   // gate：突破到下一境界需要的道具
   { id: 'zhuji', name: '築基初期', xpToNext: 900 },        // index 9（id 沿用，舊存檔相容）
   { id: 'zhuji2', name: '築基中期', xpToNext: 1600 },
-  { id: 'zhuji3', name: '築基後期', xpToNext: 2400 },
-  { id: 'jindan', name: '金丹期', xpToNext: Infinity },
+  { id: 'zhuji3', name: '築基後期', xpToNext: 2400, gate: 'jindanfruit' },   // 第三回：結丹靈果
+  { id: 'jindan', name: '金丹初期', xpToNext: 3600 },     // index 12（id 沿用）
+  { id: 'jindan2', name: '金丹中期', xpToNext: 4800 },
+  { id: 'jindan3', name: '金丹後期', xpToNext: 6000, gate: 'yuanyingdew' },  // 第七回：元嬰仙露
+  { id: 'yuanying', name: '元嬰初期', xpToNext: 7200 },
+  { id: 'yuanying2', name: '元嬰中期', xpToNext: 8600 },
+  { id: 'yuanying3', name: '元嬰後期', xpToNext: 10000, gate: 'huashenlotus' }, // 第十回：化神蓮
+  { id: 'huashen', name: '化神期', xpToNext: Infinity },
 ].map((r, i) => ({ ...r, bonus: +(1 + i * .04).toFixed(2), levelCap: i < 9 ? (i + 1) * 2 + 4 : 26 + (i - 9) * 4 }));
 export const BREAKTHROUGH_ITEM = 'pill';                  // 練氣九層 → 築基 需要
 
@@ -85,3 +92,11 @@ export const CH2_SIDE_QUESTS = ['s5', 's6'];        // 進入第二回（m8 發�
 export const CHAPTER_CHAIN = [
   { chapter: 2, last: 'm7', first: 'm8', sides: CH2_SIDE_QUESTS, unlock: 'dock' },
 ];
+
+// ── 第三～十回（data/campaign.js，由 tools/gen_campaign.mjs 產生）──
+Object.assign(AREAS, CAMPAIGN.AREAS);
+Object.assign(QUESTS, CAMPAIGN.QUESTS);
+Object.assign(ITEMS, CAMPAIGN.ITEMS);
+RECIPES.push(...CAMPAIGN.RECIPES);
+CHAPTER_CHAIN.push(...CAMPAIGN.CHAIN);
+QUESTS.m13.next = CAMPAIGN.CHAIN[0].first;     // 第二回結尾接第三回

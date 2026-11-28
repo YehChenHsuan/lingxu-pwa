@@ -2,7 +2,7 @@
 
 線上遊玩：https://yehchenhsuan.github.io/lingxu-pwa/ （手機開啟後可「加入主畫面」安裝）
 
-目前開放：第一回「青嵐初醒」、第二回「浮陸渡口」。正式版以章節方式持續更新。
+全十回完整開放：從「第一回　青嵐初醒」到「第十回　天柱重立」。
 
 手機直式 PWA 修仙收服 RPG。機制致敬仙劍式章回劇情、煉妖合成、收服夥伴與「系統宿主」修仙網文；世界觀、角色、妖靈與劇情全部原創。
 
@@ -33,7 +33,10 @@
 
 ## 常用指令
 ```
-node tools/test.mjs                 # 邏輯、平衡模擬、舊存檔遷移（30 項）
+node tools/test.mjs                 # 邏輯、平衡、舊存檔遷移、章節資料完整性（35 項）
+node tools/sim_campaign.mjs 7       # 全劇情模擬：新遊戲一路打到第十回
+node tools/sim_bosses.mjs           # 各回首領勝率
+node tools/gen_campaign.mjs         # 由企劃產生第三～十回資料
 python tools/build_assets.py        # raw → WebP、PWA 圖示、更新 sw.js 快取清單與版本
 ```
 部署時只需要：`index.html`、`manifest.webmanifest`、`sw.js`、`js/`、`data/`、`assets/img/`、`assets/audio/`、`icons/`。
