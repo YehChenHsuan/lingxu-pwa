@@ -17,12 +17,20 @@ export const MONSTERS = {
   bamboo:     { id: 'bamboo', name: '竹影鼬', element: 'wood', base: { hp: 40, atk: 12, def: 9, spd: 12 }, growth: G, skills: ['leafBlade', 'gale'], catchRate: .45, xpYield: 24, desc: '在竹林裡來去如影，最愛偷吃筍子。', img: 'bamboo' },
   magmashell: { id: 'magmashell', name: '熔岩龜', element: 'fire', base: { hp: 54, atk: 11, def: 15, spd: 5 }, growth: G, skills: ['lavaSpray', 'harden'], catchRate: .4, xpYield: 28, desc: '龜殼縫隙流著暖暖的岩漿，冬天很受歡迎。', img: 'magmashell' },
   cloudkoi:   { id: 'cloudkoi', name: '雲紋鯉', element: 'water', base: { hp: 44, atk: 12, def: 10, spd: 11 }, growth: G, skills: ['whirl', 'rally'], catchRate: .4, xpYield: 28, desc: '鱗片上有雲紋，能在霧氣裡游泳。', img: 'cloudkoi' },
+  // ── 第二回 浮陸渡口 新妖靈 ──
+  cloudsheep: { id: 'cloudsheep', name: '雲絨羊', element: 'metal', base: { hp: 50, atk: 11, def: 13, spd: 9 }, growth: G, skills: ['bellRing', 'harden'], catchRate: .42, xpYield: 30, desc: '羊毛像一朵雲，脖子上的銅鈴能定住亂流。', img: 'cloudsheep' },
+  ashmouse:   { id: 'ashmouse', name: '燼尾鼠', element: 'fire', base: { hp: 38, atk: 14, def: 8, spd: 15 }, growth: G, skills: ['emberDash', 'gale'], catchRate: .42, xpYield: 30, desc: '尾巴拖著餘燼，最怕下雨，一看到水就躲。', img: 'ashmouse' },
+  vinegecko:  { id: 'vinegecko', name: '藤壁虎', element: 'wood', base: { hp: 44, atk: 13, def: 10, spd: 13 }, growth: G, skills: ['leafBlade', 'photo'], catchRate: .42, xpYield: 30, desc: '黏在雲舟的纜繩上打盹，身上長著小藤蔓。', img: 'vinegecko' },
+  sandtoad:   { id: 'sandtoad', name: '砂鼓蟾', element: 'earth', base: { hp: 56, atk: 12, def: 14, spd: 6 }, growth: G, skills: ['drumQuake', 'harden'], catchRate: .4, xpYield: 32, desc: '肚子一鼓就震出沙浪，是渡口的報時鐘。', img: 'sandtoad' },
   // ── 煉妖鼎配方限定 ──
   jadedeer:   { id: 'jadedeer', name: '靈木鹿', element: 'wood', base: { hp: 58, atk: 14, def: 13, spd: 12 }, growth: GF, skills: ['thornBind', 'photo'], catchRate: 0, xpYield: 40, fusionOnly: true, desc: '鹿角開著不謝的花，所到之處草木復甦。', img: 'jadedeer' },
   azureqilin: { id: 'azureqilin', name: '青焰麒', element: 'fire', base: { hp: 54, atk: 17, def: 11, spd: 15 }, growth: GF, skills: ['azureFlame', 'featherBlade'], catchRate: 0, xpYield: 40, fusionOnly: true, desc: '腳踏青色火焰的小麒麟，跑起來像一道光。', img: 'azureqilin' },
   rockrhino:  { id: 'rockrhino', name: '磐岩犀', element: 'earth', base: { hp: 66, atk: 15, def: 18, spd: 7 }, growth: GF, skills: ['quake', 'harden'], catchRate: 0, xpYield: 40, fusionOnly: true, desc: '一步一個坑，衝撞時連山壁都會震動。', img: 'rockrhino' },
   tidalkoi:   { id: 'tidalkoi', name: '滄瀾鯉龍', element: 'water', base: { hp: 60, atk: 16, def: 13, spd: 13 }, growth: GF, skills: ['whirl', 'slime'], catchRate: 0, xpYield: 40, fusionOnly: true, desc: '鯉魚躍過靈脈瀑布後化成的小龍。', img: 'tidalkoi' },
+  skywhale:   { id: 'skywhale', name: '浮空雲鯨', element: 'water', base: { hp: 72, atk: 16, def: 15, spd: 11 }, growth: GF, skills: ['cloudTide', 'photo'], catchRate: 0, xpYield: 48, fusionOnly: true, desc: '背著一整片雲海遨遊的小鯨，雲舟都靠牠引路。', img: 'skywhale' },
+  sandscorp:  { id: 'sandscorp', name: '赤砂蠍', element: 'earth', base: { hp: 64, atk: 18, def: 16, spd: 12 }, growth: GF, skills: ['drumQuake', 'emberDash'], catchRate: 0, xpYield: 48, fusionOnly: true, desc: '甲殼裡封著火星，尾刺一揮捲起赤色沙暴。', img: 'sandscorp' },
   // ── 首領 ──
+  blightroc:  { id: 'blightroc', name: '蝕羽鵬', element: 'metal', base: { hp: 210, atk: 17, def: 16, spd: 13 }, growth: { hp: 15, atk: 3.4, def: 2.4, spd: 1.8 }, skills: ['ironGale', 'miasma'], catchRate: 0, xpYield: 160, boss: true, desc: '守護浮陸航道的大鵬，羽毛被黑霧染成鐵灰色。', img: 'blightroc' },
   blightjiao: { id: 'blightjiao', name: '蝕心蛟', element: 'water', base: { hp: 120, atk: 15, def: 14, spd: 10 }, growth: { hp: 9, atk: 2.4, def: 2.2, spd: 1.6 }, skills: ['blightWave', 'miasma'], catchRate: 0, xpYield: 120, boss: true, desc: '被蝕心黑霧侵染的寒潭守護靈，眼中只剩痛苦。', img: 'blightjiao' },
 };
 export const STARTERS = ['moss', 'emberkit', 'dewfrog'];

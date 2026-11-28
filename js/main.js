@@ -3,8 +3,10 @@ import { cv, ctx, TAU, INK, clamp, lerp, easeOut, easeBack, easeInOut, rnd, K, V
   UI, button, hitTest, FX, burst, ring, pop, shake, updateFX, shakeOffset, drawFX, TR, go, updateTR, drawTR, AU, audioInit, setMuted, SFX, playBGM, playJingle } from './engine.js';
 import { MONSTERS, ELEMENT_NAME, ELEMENT_COLOR, BEATS, STARTERS } from '../data/monsters.js';
 import { SKILLS } from '../data/skills.js';
-import { REALMS, ITEMS, AREAS, SHOP, QUESTS, RECIPES } from '../data/world.js';
-import { STORY } from '../data/story.js';
+import { REALMS, ITEMS, AREAS, SHOP, QUESTS, RECIPES, TOWNS } from '../data/world.js';
+import { STORY as STORY1 } from '../data/story.js';
+import { STORY2 } from '../data/story2.js';
+const STORY = { ...STORY1, ...STORY2 };
 import { stats, createMonster, gainXp, xpToLevel } from './logic/monster.js';
 import { startBattle, resolveTurn } from './logic/battle.js';
 import { catchChance } from './logic/capture.js';
@@ -16,11 +18,15 @@ import { newGame, addMonster, healAll, useItem, buyItem, consumeItem, serialize,
 
 const SAVE_KEY = 'lingxu.save.v1';
 const rng = () => Math.random();
-const WHO = { hero: ['沈青禾', 'hero'], lulu: ['錄錄', 'lulu'], suyao: ['蘇瑤', 'suyao'], mayor: ['秦鎮長', null], shop: ['阿福', null], healer: ['藥鋪掌櫃', null], boss: ['蝕心蛟', 'blightjiao'], mystery: ['黑衣人', null], narr: ['', null] };
-const ALL_IMG = ['bg_title', 'bg_town', 'bg_forest', 'bg_valley', 'hero', 'lulu', 'suyao', 'cauldron', ...Object.keys(MONSTERS)];
+const WHO = { hero: ['沈青禾', 'hero'], lulu: ['錄錄', 'lulu'], suyao: ['蘇瑤', 'suyao'], mayor: ['秦鎮長', null], shop: ['阿福', null], healer: ['藥鋪掌櫃', null], boss: ['蝕心蛟', 'blightjiao'], mystery: ['黑衣人', null], narr: ['', null], boatman: ['老錨', 'boatman'] };
+// 各區域所屬據點與首領劇情
+const AREA_HUB = { forest: 'town', valley: 'town', cloudpath: 'dock' };
+const BOSS_INFO = { valley: { before: 'boss_before', after: 'boss_after', label: '挑戰寒潭之主', appear: '寒潭翻湧' }, cloudpath: { before: 'boss2_before', after: 'boss2_after', label: '迎戰蝕羽鵬', appear: '狂風驟起' } };
+const ANIM_IMG = Object.entries(window.ANIMS || {}).flatMap(([sp, m]) => ['walk', 'hop'].filter(a => m[a]).map(a => 'anim_' + sp + '_' + a));
+const ALL_IMG = [...ANIM_IMG, 'bg_title', 'bg_town', 'bg_forest', 'bg_valley', 'bg_dock', 'bg_cloudpath', 'pano_forest', 'pano_valley', 'pano_cloudpath', 'hero', 'lulu', 'suyao', 'boatman', 'cauldron', ...Object.keys(MONSTERS)];
 
 // ═══════════════ 全域狀態 ═══════════════
-const S = { exploreAt: null, scene: 'loading', game: null, load: 0, sheet: null, sheetT: 0, dlg: null, toasts: [], area: null, walk: 0, battle: null, starterPick: -1, fuse: { a: null, b: null, anim: 0, result: null }, inst: null, sel: null, idle: 0 };
+const S = { exploreAt: null, hub: 'town', scroll: 0, alert: 0, petT: 0, scene: 'loading', game: null, load: 0, sheet: null, sheetT: 0, dlg: null, toasts: [], area: null, walk: 0, battle: null, starterPick: -1, fuse: { a: null, b: null, anim: 0, result: null }, inst: null, sel: null, idle: 0 };
 window.__LX = S;
 const G = () => S.game;
 const hero = () => S.game.hero;
@@ -54,10 +60,12 @@ function handleCompleted(res) {
     if (rw.unlock === 'cauldron') queueStory('cauldron_unlock');
     if (rw.unlock === 'valley') queueStory('valley_unlock');
     if (rw.unlock === 'boss') toast('【叮！】寒潭封印鬆動，首領出現了！', '#f2665e');
+    if (rw.unlock === 'boss2') queueStory('boss2_unlock');
+    if (id === 'm13') queueStory('ch2_ending', () => { setFlag('ch2Clear'); save(); toast('【叮！】第二回「浮陸渡口」完成！\n第三回「鏡湖迷蹤」製作中，敬請期待。', '#f7c948'); });
   }
 }
 function quest(ev) { handleCompleted(notify(G(), ev)); }
-function checkAll() { quest({ type: 'realm' }); quest({ type: 'party' }); quest({ type: 'catchKinds' }); quest({ type: 'explore', target: 'valley' }); }
+function checkAll() { quest({ type: 'realm' }); quest({ type: 'party' }); quest({ type: 'catchKinds' }); for (const a of Object.keys(AREAS)) quest({ type: 'explore', target: a }); }
 function gainCultivation(n) {
   const r0 = hero().realm, res = addCultivation(hero(), n); S.game = { ...G(), hero: res.hero };
   if (hero().realm > r0) { SFX.levelUp(); toast('【叮！】宿主境界提升至「' + realmName() + '」\n妖靈全屬性提升、等級上限 ' + levelCap(hero())); }
@@ -82,8 +90,14 @@ function stepCmd() { const d = S.dlg; const L = d && d.lines[d.i]; if (!d) retur
 const fmt = s => s.replace(/\{hero\}/g, hero() ? hero().name : '沈青禾');
 
 // ═══════════════ 場景切換 ═══════════════
-function toTown() { if (!G()) return; S.scene = 'town'; S.area = null; S.game = { ...G(), location: 'town' }; playBGM('town'); save(); }
-function toArea(id) { if (!G()) return; if (!AREAS[id]) return toTown(); S.scene = 'area'; S.area = id; S.game = { ...G(), location: id }; playBGM('explore'); save(); if (id === 'forest' && !G().flags.forestSeen) { setFlag('forestSeen'); queueStory('forest_enter'); } if (id === 'valley' && !G().flags.valleySeen) { setFlag('valleySeen'); queueStory('valley_enter'); } }
+function toTown() { toHub(S.area ? (AREA_HUB[S.area] || 'town') : (TOWNS[G() && G().location] ? G().location : 'town')); }
+function toHub(id) {
+  if (!G()) return; if (!TOWNS[id] || (id === 'dock' && !G().flags.dock)) id = 'town';
+  S.scene = 'town'; S.hub = id; S.area = null; S.game = { ...G(), location: id }; playBGM('town'); save();
+  if (id === 'town' && G().flags.dock && !G().flags.ch2IntroSeen) { setFlag('ch2IntroSeen'); queueStory('ch2_intro'); }
+  if (id === 'dock' && !G().flags.dockSeen) { setFlag('dockSeen'); queueStory('dock_first'); }
+}
+function toArea(id) { if (!G()) return; if (!AREAS[id]) return toTown(); S.scene = 'area'; S.area = id; S.game = { ...G(), location: id }; playBGM('explore'); save(); if (id === 'forest' && !G().flags.forestSeen) { setFlag('forestSeen'); queueStory('forest_enter'); } if (id === 'valley' && !G().flags.valleySeen) { setFlag('valleySeen'); queueStory('valley_enter'); } if (id === 'cloudpath' && !G().flags.cloudSeen) { setFlag('cloudSeen'); queueStory('cloudpath_enter'); } }
 function setFlag(k, v = true) { S.game = { ...G(), flags: { ...G().flags, [k]: v } }; }
 function startNew() {
   S.game = newGame('沈青禾'); S.scene = 'intro'; playBGM('title');
@@ -99,16 +113,16 @@ function markDex(g, sp, caught) { const dex = { seen: { ...g.dex.seen, [sp]: tru
 
 // ═══════════════ 探索 ═══════════════
 function doExplore() {
-  if (S.walk > 0 || S.dlg) return;
+  if (S.walk > 0 || S.dlg || S.pendingFight || S.alert > 0 || TR.on) return;
   if (!G().party.some(m => m.hp > 0)) { toast('【叮！】隊伍都沒力氣了，先回鎮上藥鋪休息吧。', '#f2665e'); return; }
-  S.walk = .75; SFX.swoosh(); S.exploreAt = .1;
+  S.walk = 1.1; SFX.swoosh(); S.exploreAt = .12;
 }
 function resolveExplore() {
   {
     const res = explore(G(), S.area, rng); S.game = res.state; const e = res.event || {};
     quest({ type: 'explore', target: S.area });
-    if (e.t === 'battle') fight(e.species, e.level, false);
-    else if (e.t === 'boss') queueStory('boss_before', () => fight(AREAS[S.area].boss.species, AREAS[S.area].boss.level, true));
+    if (e.t === 'battle') { S.alert = .55; SFX.shake(); S.pendingFight = { species: e.species, level: e.level }; }
+    else if (e.t === 'boss') { const bi = BOSS_INFO[S.area] || BOSS_INFO.valley; queueStory(bi.before, () => fight(AREAS[S.area].boss.species, AREAS[S.area].boss.level, true)); }
     else if (e.t === 'item') { pop(540, 900, '獲得 ' + ITEMS[e.item].name + '×' + (e.n || 1), '#f7c948', 64); SFX.heal(); }
     else if (e.t === 'stones') { pop(540, 900, '撿到靈石×' + e.n, '#9fe6ff', 64); SFX.bell(4); }
     else if (e.t === 'story') queueStory(e.id);
@@ -122,7 +136,7 @@ function fight(species, level, isBoss) {
   S.game = markDex(G(), species, false);
   let bs = startBattle({ party: G().party, enemy, realmBonus: bonus(), isBoss, canFlee: !isBoss });
   const first = bs.ally.party.findIndex(m => m.hp > 0); if (first >= 0 && first !== bs.ally.active) bs = { ...bs, ally: { ...bs.ally, active: first } };
-  S.battle = { bs, q: [], cur: null, t: 0, disp: { ally: bs.ally.party[bs.ally.active].hp, foe: bs.foe.mon.hp }, anim: { ally: 0, foe: 0, allyHit: 0, foeHit: 0, allyFaint: 0, foeFaint: 0, tali: null }, msg: isBoss ? '寒潭翻湧，' + MONSTERS[species].name + '現身了！' : '黑霧中竄出狂化的' + MONSTERS[species].name + '！', menu: 'main', result: null, needSwitch: false, isBoss, intro: 0 };
+  S.battle = { bs, q: [], cur: null, t: 0, disp: { ally: bs.ally.party[bs.ally.active].hp, foe: bs.foe.mon.hp }, anim: { ally: 0, foe: 0, allyHit: 0, foeHit: 0, allyFaint: 0, foeFaint: 0, tali: null }, msg: isBoss ? ((BOSS_INFO[S.area] || BOSS_INFO.valley).appear + '，' + MONSTERS[species].name + '現身了！') : '黑霧中竄出狂化的' + MONSTERS[species].name + '！', menu: 'main', result: null, needSwitch: false, isBoss, intro: 0 };
   FX.flash = .8; FX.flashColor = '#fff'; shake(.4);
   go(() => { S.scene = 'battle'; playBGM(isBoss ? 'boss' : 'battle'); });
 }
@@ -205,11 +219,11 @@ function battleOver(result) {
   if (result === 'win') {
     const act = allyMon(), xp = ev.xp || Math.round(MONSTERS[foe.species].xpYield * foe.level / 4), cult = ev.cultivation || foe.level * 4, stones = foe.level * 3 + (b.isBoss ? 120 : 0);
     const i = G().party.findIndex(m => m.uid === act.uid);
-    if (i >= 0) { const r = gainXp(G().party[i], xp, levelCap(hero())); const party = G().party.slice(); party[i] = { ...r.mon, hp: Math.min(maxHp(r.mon), r.mon.hp) };   /* gainXp 已依最大血量增量補血 */ S.game = { ...G(), party }; if (r.levelsGained) lines.push(mname(r.mon) + ' 升到 Lv.' + r.mon.level + '！'); }
+    if (i >= 0) { const before = G().party[i], r = gainXp(before, xp, levelCap(hero())); const party = G().party.slice(); party[i] = { ...r.mon, hp: Math.min(maxHp(r.mon), before.hp + Math.max(0, maxHp(r.mon) - maxHp(before))) };   /* 升級補回的血量依宿主境界倍率計算 */ S.game = { ...G(), party }; if (r.levelsGained) lines.push(mname(r.mon) + ' 升到 Lv.' + r.mon.level + '！'); }
     S.game = { ...G(), hero: { ...hero(), stones: hero().stones + stones } };
     lines.unshift('經驗 +' + xp, '修為 +' + cult, '靈石 +' + stones);
     gainCultivation(cult); quest({ type: 'defeat' });
-    if (b.isBoss) { setFlag('bossDefeated'); quest({ type: 'boss' }); }
+    if (b.isBoss) { const fl = (AREAS[S.area].boss || {}).defeated || 'bossDefeated'; setFlag(fl); quest({ type: 'boss', flag: fl }); }
     playJingle('victory', SFX.win); b.result = { title: b.isBoss ? '淨化成功！' : '勝利！', lines, color: '#f7c948' };
   } else if (result === 'caught') {
     const mon = { ...foe, uid: G().nextUid, buffs: { atk: 0, def: 0, spd: 0 } }; const first = !Object.keys(G().dex.caught).length || !G().flags.firstCatch;
@@ -221,7 +235,7 @@ function battleOver(result) {
     b.result = { title: '收服成功！', lines, color: '#9fe6ff' };
   } else if (result === 'flee') { b.result = null; go(() => { S.battle = null; toArea(S.area); }); return; }
   else { // lose
-    SFX.lose(); b.result = { title: '戰敗了…', lines: ['被錄錄傳送回青嵐鎮', '靈石損失一半'], color: '#b9c4dd', lose: true };
+    SFX.lose(); b.result = { title: '戰敗了…', lines: ['被錄錄傳送回' + TOWNS[AREA_HUB[S.area] || 'town'].name, '靈石損失一半'], color: '#b9c4dd', lose: true };
   }
   save();
 }
@@ -230,7 +244,7 @@ function closeResult() {
   go(() => {
     S.battle = null;
     if (r && r.lose) { S.game = healAll({ ...G(), hero: { ...hero(), stones: Math.floor(hero().stones / 2) } }); toTown(); queueStory('lose'); }
-    else if (boss) { toTown(); queueStory('boss_after', () => { toast('【叮！】任務「一念築基」已發布：打開系統面板服下築基丹！'); }); }
+    else if (boss) { const bi = BOSS_INFO[S.area] || BOSS_INFO.valley, ch1 = S.area === 'valley'; toTown(); queueStory(bi.after, () => { if (ch1) toast('【叮！】任務「一念築基」已發布：打開「修煉」服下築基丹！'); }); }
     else { toArea(S.area); if (after) after(); }
     checkAll(); save();
   });
@@ -276,24 +290,29 @@ let deferredInstall = null; addEventListener('beforeinstallprompt', e => { e.pre
 function elemBadge(el, x, y, r) { ctx.fillStyle = ELEMENT_COLOR[el]; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.lineWidth = r * .18; ctx.strokeStyle = INK; ctx.stroke(); txt(ELEMENT_NAME[el], x, y + 2, r * 1.1, { serif: true, lw: r * .25 }); }
 function hud() {
   const y = Math.max(V.top + 16, 24), h = hero(), r = REALMS[Math.min(h.realm, REALMS.length - 1)];
-  panel(30, y, 1020, 150, 40);
-  sprite('hero', 110, y + 140, 130, { shadow: false });
-  txt(h.name, 200, y + 48, 44, { align: 'left', serif: true, fill: INK, stroke: null });
-  txt(r.name, 200, y + 104, 36, { align: 'left', fill: '#a0611e', stroke: null });
+  panel(30, y, 1020, 140, 40);
+  sprite('hero', 105, y + 132, 122, { shadow: false });
+  txt(h.name, 190, y + 46, 42, { align: 'left', serif: true, fill: INK, stroke: null });
+  txt(r.name, 190, y + 98, 34, { align: 'left', fill: '#a0611e', stroke: null });
   const f = r.xpToNext === Infinity ? 1 : h.cultivation / r.xpToNext;
-  txt('修為', 470, y + 50, 30, { fill: '#7a6a50', stroke: null }); bar(530, y + 34, 300, 34, f, '#b28cff', '#7a58e0');
-  txt(r.xpToNext === Infinity ? '圓滿' : h.cultivation + '/' + r.xpToNext, 680, y + 52, 24, { lw: 6 });
-  ctx.fillStyle = '#59b8f0'; ctx.beginPath(); ctx.moveTo(500, y + 92); ctx.lineTo(518, y + 110); ctx.lineTo(500, y + 128); ctx.lineTo(482, y + 110); ctx.closePath(); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
-  txt('靈石 ' + h.stones, 535, y + 112, 34, { align: 'left', fill: INK, stroke: null });
-  button('mute', 900, y + 24, 110, 100, { color: '#9fd6ff', dark: '#4f94c9', label: AU.muted ? '靜音' : '音效', size: 30, onClick: () => setMuted(!AU.muted) });
+  bar(450, y + 30, 360, 32, f, '#b28cff', '#7a58e0'); txt(r.xpToNext === Infinity ? '修為圓滿' : '修為 ' + h.cultivation + '/' + r.xpToNext, 630, y + 47, 24, { lw: 6 });
+  ctx.fillStyle = '#59b8f0'; ctx.beginPath(); ctx.moveTo(470, y + 84); ctx.lineTo(486, y + 100); ctx.lineTo(470, y + 116); ctx.lineTo(454, y + 100); ctx.closePath(); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  txt('靈石 ' + h.stones, 500, y + 102, 32, { align: 'left', fill: INK, stroke: null });
+  button('mute', 900, y + 20, 110, 96, { color: '#9fd6ff', dark: '#4f94c9', label: AU.muted ? '靜音' : '音效', size: 30, onClick: () => setMuted(!AU.muted) });
+  // 任務追蹤條（線上遊戲式）：顯示目前主線，點了打開修煉面板
+  const mq = G().quests.active.map(id => QUESTS[id]).find(q => q && q.kind === 'main');
+  const ty = y + 152, tw = 760;
+  button('tracker', 30, ty, tw, 84, { color: '#2b3a55', color2: '#36486a', dark: '#1a2338', rad: 30, onClick: () => openSheet('quest'), content: (cx, cy, w) => {
+    txt(mq ? '◆ ' + mq.title : (G().flags.ch2Clear ? '◆ 第三回製作中，敬請期待' : '◆ 自由探索'), 30, cy - 12, 30, { align: 'left', fill: '#ffd36a', stroke: null });
+    if (mq) txt(mq.desc.slice(0, 22) + progressText(mq), 30, cy + 22, 24, { align: 'left', fill: '#dfe7ff', stroke: null, weight: '700' });
+  } });
+  if (canBreakthrough(hero(), G().items)) button('brk_quick', 800, ty, 250, 84, { color: '#ffd36a', dark: '#c98a1e', label: '可突破！', size: 34, pulse: true, onClick: () => openSheet('quest') });
 }
+// 底部只留四個大入口；子功能在面板內以分頁呈現
 function navBar() {
-  const y = Math.min(V.bot - 190, 1730), unlocked = !!G().flags.cauldron, q = G().quests;
-  const items = [
-    ['party', '隊伍', '#9ff0b8', '#3fa56a'], ['dex', '萬靈錄', '#9fd6ff', '#4f94c9'], ['fuse', '煉妖鼎', unlocked ? '#ffc98a' : null, '#c9822a'],
-    ['bag', '背包', '#f7d77a', '#c9a02a'], ['quest', '系統', '#d7b8ff', '#8a5fd6'],
-  ];
-  items.forEach(([id, label, c, d], i) => button('nav_' + id, 24 + i * 210, y, 194, 170, { color: c || '#ccc', dark: d, disabled: !c, label, size: 42, rad: 40, badge: id === 'quest' && canBreakthrough(hero(), G().items), onDisabled: () => toast('【叮！】收服第一隻妖靈後解鎖煉妖鼎', '#c6cad6'), onClick: () => openSheet(id) }));
+  const y = Math.min(V.bot - 180, 1740);
+  const items = [['map', '地圖', '#9fd6ff', '#4f94c9'], ['party', '夥伴', '#9ff0b8', '#3fa56a'], ['bag', '背包', '#f7d77a', '#c9a02a'], ['quest', '修煉', '#d7b8ff', '#8a5fd6']];
+  items.forEach(([id, label], i) => { const [, , c, d] = items[i]; button('nav_' + id, 24 + i * 262, y, 246, 160, { color: c, dark: d, label, size: 48, rad: 44, badge: id === 'quest' && canBreakthrough(hero(), G().items), onClick: () => openSheet(id) }); });
 }
 function openSheet(id) { S.sheet = id; S.sheetT = 0; S.sel = null; if (id === 'fuse') S.fuse = { a: null, b: null, anim: 0, result: null }; }
 function closeSheet() { S.sheet = null; S.sel = null; }
@@ -303,17 +322,18 @@ function drawLoading() {
   background(null); txt('靈墟萬妖錄', 540, 820, 120, { serif: true, fill: '#f7c948', lw: 26 });
   bar(240, 980, 600, 40, S.load, '#f7c948', '#e0a02a'); txt('載入中 ' + Math.round(S.load * 100) + '%', 540, 1060, 40, { lw: 10 });
 }
+function titleChapter() { const r = readSave(); const f = r ? r.g.flags : {}; return f.ch2Clear ? '第二回　浮陸渡口　完' : f.dock ? '第二回　浮陸渡口' : '第一回　青嵐初醒'; }
 function drawTitle() {
   background('bg_title');
   ctx.fillStyle = 'rgba(255,248,230,.0)';
   const t = K.TIME, y0 = 430 + Math.sin(t * 1.4) * 8;
   ctx.save(); ctx.shadowColor = 'rgba(255,220,120,.9)'; ctx.shadowBlur = 50; txt('靈墟萬妖錄', 540, y0, 150, { serif: true, fill: '#fff7dc', stroke: '#6b3d12', lw: 34 }); ctx.restore();
   txt('靈墟萬妖錄', 540, y0, 150, { serif: true, fill: '#ffd36a', stroke: null });
-  panel(250, y0 + 110, 580, 84, 42, { top: '#2b3a55', bot: '#1e2a44', inner: false }); txt('第一回　青嵐初醒・試玩版', 540, y0 + 153, 40, { serif: true, fill: '#ffe9a8', stroke: null });
+  panel(250, y0 + 110, 580, 84, 42, { top: '#2b3a55', bot: '#1e2a44', inner: false }); txt(titleChapter(), 540, y0 + 153, 40, { serif: true, fill: '#ffe9a8', stroke: null });
   sprite('hero', 360, 1330 + Math.sin(t * 2) * 6, 560, {}); sprite('lulu', 760, 1040 + Math.sin(t * 2.6) * 18, 260, { shadow: false });
   const by = 1430;
   button('t_new', 190, by, 700, 170, { color: '#ffd36a', dark: '#c98a1e', label: '新的旅程', size: 64, pulse: !hasSave(), onClick: () => go(startNew) });
-  if (hasSave()) button('t_cont', 190, by + 200, 700, 150, { color: '#9ff0b8', dark: '#3fa56a', label: '繼續旅程', size: 56, pulse: true, onClick: () => { if (loadSave()) go(() => { if (G().location && G().location !== 'town') toArea(G().location); else toTown(); }); } });
+  if (hasSave()) button('t_cont', 190, by + 200, 700, 150, { color: '#9ff0b8', dark: '#3fa56a', label: '繼續旅程', size: 56, pulse: true, onClick: () => { if (loadSave()) go(() => { const l = G().location; if (AREAS[l]) toArea(l); else toHub(TOWNS[l] ? l : 'town'); }); } });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (!standalone) button('t_inst', 300, by + (hasSave() ? 380 : 210), 480, 110, { color: '#9fd6ff', dark: '#4f94c9', label: '安裝到手機桌面', size: 38, onClick: () => { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } else toast('iPhone：分享 →「加入主畫面」\nAndroid：瀏覽器選單 →「安裝應用程式」', '#9fd6ff'); } });
 }
@@ -335,38 +355,95 @@ function drawStarter() {
     button('st_ok', 240, 1340, 600, 170, { color: '#ffd36a', dark: '#c98a1e', label: '與你締結靈契！', size: 54, pulse: true, onClick: () => { const sp = STARTERS[S.starterPick]; S.starterPick = -1; chooseStarter(sp); } });
   } else txt('點選一張卡片查看', 540, 1300, 40, { lw: 10 });
 }
+// 據點：NPC 直接畫在場景裡，點人物互動；只留一顆「出發」快捷鈕
+const HUB_NPCS = {
+  town: [
+    { id: 'suyao', name: '蘇瑤', img: 'suyao', x: 230, y: 1130, h: 400, talk: () => { const n = (G().flags.suyaoTalk || 0); setFlag('suyaoTalk', n + 1); queueStory('npc_suyao_' + (G().flags.cauldron ? n % 3 + 1 : 1)); } },
+    { id: 'mayor', name: '秦鎮長', icon: '長', x: 820, y: 640, talk: () => queueStory('npc_mayor') },
+    { id: 'healer', name: '藥鋪', icon: '藥', x: 540, y: 860, talk: () => queueStory('npc_healer', healParty) },
+    { id: 'shop', name: '雜貨攤', icon: '商', x: 850, y: 1060, talk: () => openSheet('shop') },
+  ],
+  dock: [
+    { id: 'boatman', name: '老錨', img: 'boatman', x: 760, y: 1150, h: 440, talk: () => { const n = (G().flags.anchorTalk || 0); setFlag('anchorTalk', n + 1); queueStory('npc_boatman_' + (n % 3 + 1)); } },
+    { id: 'suyao2', name: '蘇瑤', img: 'suyao', x: 250, y: 1120, h: 380, talk: () => queueStory('npc_suyao_dock') },
+    { id: 'healer2', name: '藥鋪', icon: '藥', x: 300, y: 700, talk: () => queueStory('npc_healer', healParty) },
+    { id: 'shop2', name: '雜貨攤', icon: '商', x: 820, y: 700, talk: () => openSheet('shop') },
+  ],
+};
+function healParty() { S.game = healAll(G()); SFX.heal(); toast('隊伍體力全部回復了！', '#9ff0b8'); save(); }
+function nextDestination() {
+  const g = G(), f = g.flags;
+  if (S.hub === 'dock') return { area: 'cloudpath' };
+  if (f.dock && (g.quests.active.includes('m8') || f.demoClear)) return { hub: 'dock', label: '搭雲舟前往雲渡口' };
+  if (f.valley && !f.bossDefeated) return { area: 'valley' };
+  return { area: 'forest' };
+}
 function drawTown() {
-  background('bg_town'); hud();
-  const npcs = [
-    ['suyao', '蘇瑤', 230, 1080, () => { const n = (G().flags.suyaoTalk || 0); setFlag('suyaoTalk', n + 1); queueStory('npc_suyao_' + (G().flags.cauldron ? n % 3 + 1 : 1));   /* 煉妖鼎解鎖前只講五行，不提配方 */ }],
-    ['healer', '藥鋪', 540, 820, () => queueStory('npc_healer', () => { S.game = healAll(G()); SFX.heal(); toast('隊伍體力全部回復了！', '#9ff0b8'); save(); })],
-    ['shop', '雜貨攤', 850, 1080, () => openSheet('shop')],
-    ['mayor', '秦鎮長', 820, 560, () => queueStory('npc_mayor')],
-  ];
-  for (const [id, label, x, y, fn] of npcs) {
-    if (id === 'suyao') sprite('suyao', x, y + 40 + Math.sin(K.TIME * 2) * 4, 380, {});
-    button('npc_' + id, x - 120, y + 50, 240, 96, { color: '#fffaf0', dark: '#b88c3c', label, size: 40, rad: 48, onClick: fn });
+  const T = TOWNS[S.hub] || TOWNS.town; background(T.bg); hud();
+  const top = Math.max(V.top + 16, 24) + 250; txt(T.name, 540, top + 30, 52, { serif: true, fill: '#fff7dc', lw: 14 });
+  for (const n of HUB_NPCS[S.hub] || []) {
+    if (n.img) {
+      sprite(n.img, n.x, n.y + Math.sin(K.TIME * 2 + n.x) * 4, n.h, {});
+      button('npc_' + n.id, n.x - n.h * .3, n.y - n.h * .95, n.h * .6, n.h * .95, { color: 'rgba(0,0,0,0)', dark: 'rgba(0,0,0,0)', alpha: 0, onClick: n.talk });
+      tag(n.name, n.x, n.y + 30);
+    } else {
+      const bob = Math.sin(K.TIME * 2.2 + n.x) * 5;
+      button('npc_' + n.id, n.x - 70, n.y - 70 + bob, 140, 150, { color: '#fff3d6', dark: '#b88c3c', rad: 70, onClick: n.talk, content: (cx, cy) => txt(n.icon, cx, cy + 2, 70, { serif: true, fill: '#c9522a', lw: 10 }) });
+      tag(n.name, n.x, n.y + 108 + bob);
+    }
   }
-  const vy = Math.min(V.bot - 420, 1300);
-  button('go_forest', 60, vy, 470, 190, { color: '#9ff0b8', dark: '#3fa56a', label: '前往竹霧林', sub: '妖靈 Lv.' + AREAS.forest.levels.join('–') + '・探索 ' + G().explore.forest + '%', size: 50, onClick: () => go(() => toArea('forest')) });
-  const vOpen = !!G().flags.valley;
-  button('go_valley', 550, vy, 470, 190, { color: '#ffb48a', dark: '#c9622a', label: '前往赤岩谷', sub: vOpen ? '妖靈 Lv.' + AREAS.valley.levels.join('–') + '・探索 ' + G().explore.valley + '%' : '練氣四層後開放', size: 50, disabled: !vOpen, onDisabled: () => toast('【叮！】宿主修為不足，達到練氣四層後開放赤岩谷', '#c6cad6'), onClick: () => go(() => toArea('valley')) });
+  const d = nextDestination(), A = d.area && AREAS[d.area], vy = Math.min(V.bot - 400, 1330);
+  button('go_next', 140, vy, 800, 170, { color: '#ffd36a', dark: '#c98a1e', label: d.label || '出發：' + A.name, sub: A ? '妖靈 Lv.' + A.levels.join('–') + '・探索 ' + (G().explore[d.area] || 0) + '%' : '浮陸上的新天地', size: 54, pulse: true, onClick: () => go(() => d.hub ? toHub(d.hub) : toArea(d.area)) });
   navBar();
 }
+function tag(label, x, y) { ctx.font = '900 34px ' + 'sans-serif'; const w = ctx.measureText(label).width + 50; rr(x - w / 2, y - 26, w, 52, 26); ctx.fillStyle = 'rgba(43,58,85,.85)'; ctx.fill(); txt(label, x, y + 1, 34, { fill: '#ffe9a8', stroke: null }); }
+
+// 探索：橫向捲動全景＋夥伴走路動畫（程序化擠壓伸展、上下彈跳、揚塵、張望、跳躍）
+function drawPano(id, fallback, y0, y1, scroll) {
+  const im = IMG[id]; if (!im) { background(fallback); return; }
+  const h = y1 - y0, s = h / im.height, w = im.width * s;
+  ctx.fillStyle = '#9fd6ff'; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+  ctx.imageSmoothingQuality = 'high';
+  let x = V.x0 - ((scroll % w) + w) % w; for (; x < V.x1; x += w) ctx.drawImage(im, x - 1, y0, w + 2, h);
+  // 上方延伸：用全景最上緣的顏色漸層補滿 HUD 區
+  const g = ctx.createLinearGradient(0, V.y0, 0, y0 + 40); g.addColorStop(0, 'rgba(150,205,240,1)'); g.addColorStop(1, 'rgba(150,205,240,0)'); ctx.fillStyle = g; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, y0 + 40 - V.y0);
+}
 function drawArea() {
-  const A = AREAS[S.area], walk = S.walk > 0 ? Math.sin((.75 - S.walk) * 14) : 0;
-  ctx.save(); ctx.translate(0, walk * 6); background(A.bg); ctx.restore();
+  const A = AREAS[S.area], walking = S.walk > 0;
+  S.scroll += K.DT * (walking ? 520 : 18); S.petT += K.DT * (walking ? 1 : 0);
+  const by = Math.min(V.bot - 380, 1340), groundY = by - 150, pyTop = Math.max(V.top, 0) + 120;
+  // 全景的路面約在圖高 89% 處：讓路面對齊夥伴腳下；全景下方以地面色補滿
+  const panoBot = pyTop + (groundY + 12 - pyTop) / .89;
+  drawPano('pano_' + S.area, A.bg, pyTop, panoBot, S.scroll);
+  if (IMG['pano_' + S.area]) { ctx.fillStyle = { forest: '#a7d58b', valley: '#d8a06e', cloudpath: '#e9e2cf' }[S.area] || '#a7d58b'; ctx.fillRect(V.x0, panoBot - 2, V.x1 - V.x0, V.y1 - panoBot + 2); }
+  // 前景景深：飄動的光點／花瓣
+  for (let i = 0; i < 14; i++) { const px = ((i * 197 - S.scroll * (1.6 + (i % 3) * .3)) % 1300 + 1300) % 1300 - 110, py = groundY - 520 + (i * 131) % 600 + Math.sin(K.TIME * 1.3 + i) * 20; ctx.globalAlpha = .55; ctx.fillStyle = S.area === 'valley' ? '#ffb070' : S.area === 'cloudpath' ? '#ffffff' : '#d9ffb0'; ctx.beginPath(); ctx.arc(px, py, 5 + (i % 4) * 2, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
   hud();
-  const y = Math.max(V.top + 16, 24) + 180;
-  panel(180, y, 720, 120, 40); txt(A.name, 540, y + 40, 46, { serif: true, fill: INK, stroke: null }); bar(240, y + 72, 600, 30, G().explore[S.area] / 100, '#f7c948', '#d99a1e'); txt('探索度 ' + G().explore[S.area] + '%', 540, y + 88, 24, { lw: 6 });
+  const y = Math.max(V.top + 16, 24) + 250;
+  panel(180, y, 720, 110, 40); txt(A.name, 540, y + 38, 44, { serif: true, fill: INK, stroke: null }); bar(240, y + 66, 600, 28, G().explore[S.area] / 100, '#f7c948', '#d99a1e'); txt('探索度 ' + G().explore[S.area] + '%', 540, y + 81, 22, { lw: 6 });
+  button('back_hub', 920, y + 6, 130, 98, { color: '#9fd6ff', dark: '#4f94c9', label: '回城', size: 34, onClick: () => go(toTown) });
+  // 夥伴
   const lead = G().party.find(m => m.hp > 0) || G().party[0];
-  const by = Math.min(V.bot - 420, 1300);
-  if (lead) sprite(MONSTERS[lead.species].img, 540, by - 250 + Math.abs(walk) * -20, 300, {});
-  const bossReady = A.boss && G().flags.boss && !G().flags.bossDefeated && G().explore[S.area] >= A.boss.at;
-  button('explore', 200, by - 220, 680, 200, { color: bossReady ? '#ff8a8a' : '#ffd36a', dark: bossReady ? '#c93a3a' : '#c98a1e', label: bossReady ? '挑戰寒潭之主' : '探　索', size: 70, pulse: true, onClick: doExplore });
-  button('back_town', 60, by, 300, 130, { color: '#9fd6ff', dark: '#4f94c9', label: '回青嵐鎮', size: 40, onClick: () => go(toTown) });
-  button('a_heal', 380, by, 320, 130, { color: '#9ff0b8', dark: '#3fa56a', label: '用回春丹', sub: '擁有 ' + (G().items.heal_s || 0), size: 40, onClick: () => openSheet('bag') });
-  button('a_party', 720, by, 300, 130, { color: '#d7b8ff', dark: '#8a5fd6', label: '調整隊伍', size: 40, onClick: () => openSheet('party') });
+  if (lead) {
+    const t = K.TIME, step = walking ? Math.abs(Math.sin(S.petT * 11)) : 0, idleHop = !walking && (t % 5) > 4.6 ? Math.sin(((t % 5) - 4.6) / .4 * Math.PI) : 0;
+    const look = !walking && (t % 7) > 5.2 && (t % 7) < 6.2;
+    const sx = 1 + (walking ? (1 - step) * .08 : Math.sin(t * 2.4) * .015), sy = 1 - (walking ? (1 - step) * .08 : Math.sin(t * 2.4) * .015) + idleHop * .04;
+    const hasAnim = !!((window.ANIMS || {})[lead.species]), px = 540 + (walking && !hasAnim ? Math.sin(S.petT * 5.5) * 10 : 0), py = groundY - (hasAnim ? 0 : step * 34) - idleHop * 70;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(walking ? Math.sin(S.petT * 11) * .06 : 0); ctx.translate(-px, -py);
+    const am = (window.ANIMS || {})[lead.species], strip = am && IMG['anim_' + lead.species + (walking ? '_walk' : '_hop')];
+    if (am && strip && (walking || idleHop > 0)) {
+      // 連續動作圖（側面朝右）：走路逐格播放；待機跳躍用 hop 格
+      const n = walking ? am.walk : am.hop, fi = walking ? Math.floor(S.petT * 9) % n : (idleHop > .5 ? n - 1 : 0), h = 300, w = h * am.fw / am.fh;
+      ctx.fillStyle = 'rgba(20,30,60,.25)'; ctx.beginPath(); ctx.ellipse(px, groundY, h * .32, h * .07, 0, 0, TAU); ctx.fill();
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(strip, fi * am.fw, 0, am.fw, am.fh, px - w / 2, (walking ? groundY : py) - h, w, h);
+    } else sprite(MONSTERS[lead.species].img, px, py, 300, { flip: !look, sx, sy });
+    ctx.restore();
+    if (walking && Math.random() < .5) FX.parts.push({ x: px - 110 + rnd(-20, 20), y: groundY - 6, vx: -rnd(60, 160), vy: -rnd(20, 70), life: 0, max: rnd(.3, .6), size: rnd(10, 18), color: 'rgba(230,215,180,.8)', type: 'dot', rot: 0, vr: 0, grav: 120 });
+    if (S.alert > 0) { const k = easeBack(Math.min(1, (.55 - S.alert) * 6)); txt('！', px + 40, py - 330, 130 * k, { fill: '#ff6b5e', lw: 24 }); }
+  }
+  const bossFlag = A.boss && G().flags[A.boss.unlock || 'boss'] && !G().flags[A.boss.defeated || 'bossDefeated'] && G().explore[S.area] >= A.boss.at;
+  button('explore', 160, by, 760, 190, { color: bossFlag ? '#ff8a8a' : '#ffd36a', dark: bossFlag ? '#c93a3a' : '#c98a1e', label: walking ? '前進中…' : bossFlag ? (BOSS_INFO[S.area] || BOSS_INFO.valley).label : '探　索', size: 66, pulse: !walking, onClick: doExplore });
   navBar();
 }
 function drawBattle() {
@@ -399,24 +476,26 @@ function drawBattle() {
   const my = myL; panel(30, my, 1020, 150, 36); wrap(b.msg || '', 940, 40).slice(0, 2).forEach((l, i) => txt(l, 70, my + 52 + i * 50, 40, { align: 'left', fill: INK, stroke: null, weight: '700' }));
   if (b.result) return;
   const busy = !!(b.cur || b.q.length);
-  const cy = cyL;
+  const cy = cyL, y2 = y2L, half = (x, yy, id, o) => button(id, x, yy, 505, o.h || 150, o);
   if (b.menu === 'main' && !busy && !b.needSwitch) {
+    // 第一層：四個大鈕
+    half(30, cy, 'b_attack', { color: '#ff9a6a', dark: '#c9522a', label: '攻擊', sub: '選擇招式', size: 56, onClick: () => { b.menu = 'skill'; } });
+    half(545, cy, 'b_item', { color: '#9ff0b8', dark: '#3fa56a', label: '道具', sub: '丹藥・封靈符', size: 56, onClick: () => { b.menu = 'item'; } });
+    half(30, y2, 'b_switch', { h: 120, color: '#9fd6ff', dark: '#4f94c9', label: '夥伴', size: 46, disabled: bs.ally.party.filter(m => m.hp > 0).length < 2, onClick: () => { b.menu = 'switch'; } });
+    half(545, y2, 'b_flee', { h: 120, color: '#e0e4ee', dark: '#8e94a8', label: '逃跑', size: 46, disabled: b.isBoss, onDisabled: () => { b.msg = '首領戰無法逃跑！'; }, onClick: () => act({ type: 'flee' }) });
+  } else if (b.menu === 'skill' && !busy) {
     const sk = MONSTERS[am.species].skills;
-    sk.forEach((id, i) => { const s = SKILLS[id], eff = BEATS[s.element] === foe.element ? '剋制！' : BEATS[foe.element] === s.element ? '被剋' : ''; button('sk' + i, 30 + i * 515, cy, 505, 150, { color: ELEMENT_COLOR[s.element], dark: '#2b3a55', label: s.name, sub: (s.power ? '威力 ' + s.power : '輔助') + '・' + ELEMENT_NAME[s.element] + (eff ? '・' + eff : ''), subColor: eff === '剋制！' ? '#fff27a' : '#fff8dc', size: 50, pulse: eff === '剋制！', onClick: () => act({ type: 'skill', skill: id }) }); });
-    const y2 = y2L;
-    button('b_item', 30, y2, 245, 120, { color: '#9ff0b8', dark: '#3fa56a', label: '丹藥', size: 42, onClick: () => { b.menu = 'item'; } });
-    button('b_catch', 285, y2, 245, 120, { color: '#ffd36a', dark: '#c98a1e', label: '收服', size: 42, disabled: b.isBoss, onDisabled: () => { b.msg = '首領無法收服！'; }, onClick: () => { b.menu = 'catch'; } });
-    button('b_switch', 540, y2, 245, 120, { color: '#9fd6ff', dark: '#4f94c9', label: '換將', size: 42, disabled: bs.ally.party.filter(m => m.hp > 0).length < 2, onClick: () => { b.menu = 'switch'; } });
-    button('b_flee', 795, y2, 255, 120, { color: '#e0e4ee', dark: '#8e94a8', label: '逃跑', size: 42, disabled: b.isBoss, onClick: () => act({ type: 'flee' }) });
-  } else if (b.menu === 'catch' && !busy) {
-    [['tali', '#ffd36a'], ['tali_hi', '#ffb0d8']].forEach(([it, c], i) => { const n = G().items[it] || 0, ch = Math.round(catchChance(foe, ITEMS[it].value) * 100); button('c_' + it, 30 + i * 515, cy, 505, 150, { color: c, dark: '#c98a1e', label: ITEMS[it].name + ' ×' + n, sub: '成功率約 ' + ch + '%（血越少越高）', size: 44, disabled: !n, onClick: () => act({ type: 'catch', item: it }) }); });
-    button('c_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
-  } else if (b.menu === 'item' && !busy) {
-    [['heal_s', '#9ff0b8'], ['heal_l', '#7fe0c8']].forEach(([it, c], i) => { const n = G().items[it] || 0; button('i_' + it, 30 + i * 515, cy, 505, 150, { color: c, dark: '#3fa56a', label: ITEMS[it].name + ' ×' + n, sub: ITEMS[it].desc, size: 44, disabled: !n || b.disp.ally >= stats(am, bonus()).hp, onClick: () => act({ type: 'item', item: it, target: bs.ally.active }) }); });
-    button('i_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
-  } else if (b.menu === 'switch' && !busy) {
-    bs.ally.party.forEach((m, i) => { const mh = stats(m, bonus()).hp; button('sw' + i, 30 + i * 345, cy, 330, 150, { color: m.hp > 0 && i !== bs.ally.active ? '#fffaf0' : '#d5d9e5', dark: ELEMENT_COLOR[MONSTERS[m.species].element], disabled: m.hp <= 0 || i === bs.ally.active, rad: 36, onClick: () => { b.needSwitch = false; act({ type: 'switch', to: i }); }, content: (cx, cy2, w, h) => { sprite(MONSTERS[m.species].img, cx - 95, cy2 + 55, 110, { shadow: false }); txt(mname(m), cx + 50, cy2 - 38, 34, { fill: INK, stroke: null }); txt('Lv.' + m.level, cx + 50, cy2 + 2, 30, { fill: '#6a5a40', stroke: null }); bar(cx - 15, cy2 + 30, 140, 22, m.hp / mh, '#7be08f'); } }); });
-    if (!b.needSwitch) button('sw_back', 340, y2L, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
+    sk.forEach((id, i) => { const s = SKILLS[id], eff = BEATS[s.element] === foe.element ? '剋制！' : BEATS[foe.element] === s.element ? '被剋' : ''; half(30 + i * 515, cy, 'sk' + i, { color: ELEMENT_COLOR[s.element], dark: '#2b3a55', label: s.name, sub: (s.power ? '威力 ' + s.power : '輔助') + '・' + ELEMENT_NAME[s.element] + (eff ? '・' + eff : ''), subColor: eff === '剋制！' ? '#fff27a' : '#fff8dc', size: 50, pulse: eff === '剋制！', onClick: () => act({ type: 'skill', skill: id }) }); });
+    button('sk_back', 340, y2, 400, 110, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 40, onClick: () => { b.menu = 'main'; } });
+  } else if ((b.menu === 'item' || b.menu === 'catch') && !busy) {
+    const full = b.disp.ally >= stats(am, bonus()).hp;
+    [['heal_s', '#9ff0b8'], ['heal_l', '#7fe0c8'], ['tali', '#ffd36a'], ['tali_hi', '#ffb0d8']].forEach(([it, c], i) => {
+      const n = G().items[it] || 0, isT = ITEMS[it].kind === 'talisman', ch = isT ? Math.round(catchChance(foe, ITEMS[it].value) * 100) : 0;
+      button('i_' + it, 30 + (i % 2) * 515, i < 2 ? cy - 40 : cy + 70, 505, 100, { color: c, dark: isT ? '#c98a1e' : '#3fa56a', label: ITEMS[it].name + ' ×' + n, size: 38,
+        disabled: !n || (isT ? b.isBoss : full), onDisabled: () => { b.msg = !n ? '沒有' + ITEMS[it].name + '了' : isT ? '首領無法收服！' : '體力已經是滿的'; },
+        onClick: () => act(isT ? { type: 'catch', item: it } : { type: 'item', item: it, target: bs.ally.active }), content: (cx, cy2, w) => { txt(ITEMS[it].name + ' ×' + n, cx, cy2 - 10, 38); txt(isT ? (b.isBoss ? '首領無法收服' : '收服率約 ' + ch + '%') : ITEMS[it].desc.slice(0, 12), cx, cy2 + 28, 22, { fill: '#fff8dc', lw: 6 }); } });
+    });
+    button('i_back', 340, y2 + 40, 400, 90, { color: '#e0e4ee', dark: '#8e94a8', label: '返回', size: 38, onClick: () => { b.menu = 'main'; } });
   } else if (busy) { txt('▼', 1000, my + 120 + Math.sin(K.TIME * 6) * 6, 30, { fill: INK, stroke: null }); }
 }
 function infoCard(x, y, m, mh, hp, ally) {
@@ -444,11 +523,16 @@ function drawSheet() {
   ctx.fillStyle = 'rgba(15,20,40,' + .5 * Math.min(1, S.sheetT * 5) + ')'; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
   ctx.save(); ctx.translate(0, (1 - k) * 300); ctx.globalAlpha = Math.min(1, S.sheetT * 5);
   panel(30, top, 1020, h, 50);
-  const T = { party: '隊伍與靈寵袋', dex: '萬靈錄', fuse: '太初煉妖鼎', bag: '背包', quest: '宿主系統面板', shop: '阿福雜貨攤' }[S.sheet];
+  const T = { party: '夥伴', dex: '夥伴', fuse: '夥伴', bag: '背包', quest: '修煉・宿主系統', shop: '雜貨攤', map: '靈墟地圖' }[S.sheet];
   txt(T, 540, top + 80, 60, { serif: true, fill: INK, stroke: null });
   button('sh_close', 900, top + 24, 120, 110, { layer: 1, color: '#ff9eb5', dark: '#d9607f', label: '✕', size: 54, onClick: closeSheet });
   const X = { top: top + 160, bot: bot - 30 };
-  ({ party: sheetParty, dex: sheetDex, fuse: sheetFuse, bag: sheetBag, quest: sheetQuest, shop: sheetShop })[S.sheet](X);
+  if (['party', 'dex', 'fuse'].includes(S.sheet)) {           // 夥伴分頁：隊伍｜萬靈錄｜煉妖鼎
+    const tabs = [['party', '隊伍'], ['dex', '萬靈錄'], ['fuse', '煉妖鼎']];
+    tabs.forEach(([id, l], i) => { const on = S.sheet === id, lock = id === 'fuse' && !G().flags.cauldron; button('tab_' + id, 70 + i * 315, top + 128, 300, 96, { layer: 1, color: on ? '#ffd36a' : '#eef1f7', dark: on ? '#c98a1e' : '#9aa3b8', label: lock ? l + '🔒' : l, size: 38, disabled: lock, onDisabled: () => toast('【叮！】收服第一隻妖靈後解鎖煉妖鼎', '#c6cad6'), onClick: () => openSheet(id) }); });
+    X.top += 100;
+  }
+  ({ party: sheetParty, dex: sheetDex, fuse: sheetFuse, bag: sheetBag, quest: sheetQuest, shop: sheetShop, map: sheetMap })[S.sheet](X);
   ctx.restore();
 }
 function monCard(id, m, x, y, w, h, o = {}) {
@@ -556,7 +640,7 @@ function sheetQuest(X) {
   txt('萬靈錄 ' + Object.keys(g.dex.caught).length + '/' + Object.keys(MONSTERS).length + '　靈石 ' + h.stones, 280, y + 210, 30, { align: 'left', fill: '#9fe6ff', stroke: null });
   y += 270;
   if (canBreakthrough(h, g.items)) { button('brk', 190, y, 700, 150, { layer: 1, color: '#ffd36a', dark: '#c98a1e', label: '服下築基丹・突破！', size: 50, pulse: true, onClick: doBreakthrough }); y += 170; }
-  txt('進行中的任務', 80, y + 20, 36, { align: 'left', fill: '#7a6a50', stroke: null }); y += 50;
+  txt('宿主任務', 80, y + 20, 36, { align: 'left', fill: '#7a6a50', stroke: null }); y += 50;
   for (const id of g.quests.active) {
     const q = QUESTS[id]; if (!q || y > X.bot - 130) continue;
     rr(60, y, 960, 130, 28); ctx.fillStyle = q.kind === 'main' ? '#fff3d6' : '#f1f6ff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
@@ -576,7 +660,33 @@ function doBreakthrough() {
   closeSheet(); SFX.levelUp(); FX.flash = 1; FX.flashColor = '#fff4c0'; shake(.8);
   for (let i = 0; i < 6; i++) setTimeout(() => burst(540, 900, 30, ['#f7c948', '#fff', '#b28cff'], 1200, { up: 300 }), i * 180);
   quest({ type: 'realm' }); save();
-  queueStory('ending', () => { setFlag('demoClear'); save(); toast('【叮！】試玩版「第一回」完成！感謝遊玩，可以繼續收服與煉妖。', '#f7c948'); });
+  queueStory('ending', () => { setFlag('demoClear'); save(); toast('【叮！】第一回「青嵐初醒」完成！\n第二回「浮陸渡口」開啟，去找秦鎮長吧。', '#f7c948'); });
+}
+// 世界地圖：依章節排列的節點，鎖住的顯示解鎖條件
+function sheetMap(X) {
+  const g = G(), f = g.flags;
+  const nodes = [
+    { ch: '第一回　青嵐', list: [
+      { id: 'town', name: '青嵐鎮', hub: true, open: true },
+      { id: 'forest', name: '竹霧林', open: true },
+      { id: 'valley', name: '赤岩谷', open: !!f.valley, cond: '練氣四層後開放' } ] },
+    { ch: '第二回　浮陸', list: [
+      { id: 'dock', name: '雲渡口', hub: true, open: !!f.dock, cond: '突破築基後開放' },
+      { id: 'cloudpath', name: '浮雲棧道', open: !!f.dock, cond: '抵達雲渡口後開放' } ] },
+    { ch: '第三回　鏡湖', list: [{ id: 'lake', name: '鏡湖', open: false, cond: '製作中，敬請期待' }] },
+  ];
+  let y = X.top;
+  for (const grp of nodes) {
+    txt(grp.ch, 80, y + 20, 36, { align: 'left', serif: true, fill: '#a0611e', stroke: null }); y += 50;
+    grp.list.forEach((n, i) => {
+      const here = (n.hub && S.scene === 'town' && S.hub === n.id) || (!n.hub && S.area === n.id), A = AREAS[n.id];
+      button('map_' + n.id, 60 + (i % 3) * 320, y, 300, 170, { layer: 1, color: !n.open ? '#d5d9e5' : here ? '#fff3b0' : n.hub ? '#ffe9c4' : '#e3f7e8', dark: n.hub ? '#c98a1e' : '#3fa56a', disabled: !n.open || here, rad: 36,
+        onDisabled: () => { if (!n.open) toast('【叮！】' + n.cond, '#c6cad6'); },
+        onClick: () => { closeSheet(); go(() => n.hub ? toHub(n.id) : toArea(n.id)); },
+        content: (cx, cy) => { txt(n.name, cx, cy - 26, 42, { serif: true, fill: INK, stroke: null }); txt(!n.open ? '🔒 ' + n.cond.slice(0, 9) : here ? '目前位置' : n.hub ? '據點' : 'Lv.' + A.levels.join('–') + '・' + (g.explore[n.id] || 0) + '%', cx, cy + 30, 26, { fill: '#6a5a40', stroke: null }); } });
+    });
+    y += 200;
+  }
 }
 function sheetShop(X) {
   let y = X.top; txt('靈石：' + hero().stones, 540, y, 40, { fill: '#3a6ad0', stroke: null }); y += 50;
@@ -592,7 +702,7 @@ function sheetShop(X) {
 // ═══════════════ 對話框與通知 ═══════════════
 function drawDialog() {
   const d = S.dlg; if (!d) return; const L = d.lines[d.i]; if (!L || L.cmd) return;
-  UI.layer = 3; const [name, img] = WHO[L.who] || ['', null], full = fmt(L.text || '');
+  UI.layer = 3; const [name, img] = (L.who === 'boss' && /^boss2/.test(d.id || '')) ? ['蝕羽鵬', 'blightroc'] : (WHO[L.who] || ['', null]), full = fmt(L.text || '');
   d.ch = Math.min(full.length, d.ch + K.DT * 32); if (Math.floor(d.ch) % 3 === 0 && d.ch < full.length) { }
   const by = Math.min(V.bot - 40, 1880) - 420;
   ctx.fillStyle = 'rgba(15,20,40,.25)'; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
@@ -624,6 +734,8 @@ function step(now) {
   updateTR(K.DT); updateFX(K.DT);
   if (S.sheet) S.sheetT += K.DT;
   if (S.walk > 0) { S.walk -= K.DT; if (S.exploreAt !== null && S.walk <= S.exploreAt) { S.exploreAt = null; if (S.scene === 'area') resolveExplore(); } }
+  if (S.alert > 0) S.alert -= K.DT;
+  if (S.pendingFight && S.alert <= .15) { const p = S.pendingFight; S.pendingFight = null; if (S.scene === 'area') fight(p.species, p.level, false); }
   if (S.scene === 'battle') updateBattle(K.DT);
   if (S.sheet === 'fuse') updateFuse(K.DT);
   UI.layer = S.dlg && S.dlg.lines[S.dlg.i] && !S.dlg.lines[S.dlg.i].cmd ? 3 : (S.scene === 'battle' && B() && B().result) ? 2 : S.sheet ? 1 : 0;
@@ -648,7 +760,7 @@ function step(now) {
 }
 // 測試掛勾：預覽面板隱藏時 rAF 會停，測試可用 __LX.step(秒) 手動推進
 S.step = sec => { for (let i = 0, n = Math.round(sec * 30); i < n; i++) step(last + 33.4); };
-S.api = { heal: () => { S.game = healAll(G()); save(); }, canBreak: () => canBreakthrough(hero(), G().items), loadSave, fight, act, toTown, toArea, startNew, chooseStarter, doExplore, openSheet, closeSheet, advanceDlg, closeResult, doFuse, doBreakthrough, quest, G, B };
+S.api = { toHub, heal: () => { S.game = healAll(G()); save(); }, canBreak: () => canBreakthrough(hero(), G().items), loadSave, fight, act, toTown, toArea, startNew, chooseStarter, doExplore, openSheet, closeSheet, advanceDlg, closeResult, doFuse, doBreakthrough, quest, G, B };
 
 // ═══════════════ 啟動 ═══════════════
 resize(); requestAnimationFrame(frame);

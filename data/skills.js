@@ -18,5 +18,10 @@ export const SKILLS = {
   rally:        { id: 'rally', name: '鼓起幹勁', element: 'fire', power: 0, acc: 1, effect: { type: 'atkUp', value: 1, target: 'self' }, desc: '攻擊提升一階。' },
   harden:       { id: 'harden', name: '岩甲', element: 'earth', power: 0, acc: 1, effect: { type: 'defUp', value: 1, target: 'self' }, desc: '防禦提升一階。' },
   gale:         { id: 'gale', name: '疾風步', element: 'metal', power: 0, acc: 1, effect: { type: 'spdUp', value: 1, target: 'self' }, desc: '速度提升一階。' },
+  bellRing:     { id: 'bellRing', name: '定風銅鈴', element: 'metal', power: 48, acc: .95, desc: '銅鈴聲化成音刃。' },
+  emberDash:    { id: 'emberDash', name: '燼尾衝', element: 'fire', power: 50, acc: .95, desc: '拖著餘燼高速衝撞。' },
+  drumQuake:    { id: 'drumQuake', name: '鼓腹沙浪', element: 'earth', power: 54, acc: .92, desc: '鼓起肚子震出沙浪。' },
+  cloudTide:    { id: 'cloudTide', name: '雲潮', element: 'water', power: 66, acc: .92, desc: '掀起雲海般的浪潮。' },
+  ironGale:     { id: 'ironGale', name: '鐵羽狂風', element: 'metal', power: 60, acc: .95, desc: '鐵灰色羽毛隨狂風射出。' },
   miasma:       { id: 'miasma', name: '黑霧侵蝕', element: 'water', power: 0, acc: .9, effect: { type: 'defDown', value: 1, target: 'foe' }, desc: '黑霧讓對手防禦下降一階。' },
 };

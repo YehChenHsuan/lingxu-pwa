@@ -351,12 +351,12 @@ function simWild(starter, N, seed) {
   return { rate: wins / N, avgTurns: turns / N };
 }
 
-function simBoss(team, N, seed, bonus = 1.16, level = BOSS_PARTY_LV) {
+function simBoss(team, N, seed, bonus = 1.16, level = BOSS_PARTY_LV, area = 'valley') {
   const rng = mulberry32(seed);
   let wins = 0, pillsUsed = 0;
   for (let i = 0; i < N; i++) {
     const party = team.map((sp, k) => { const m = createMonster(sp, level, k + 1); m.hp = stats(m, bonus).hp; return m; });
-    const boss = createMonster(AREAS.valley.boss.species, AREAS.valley.boss.level, 50);
+    const boss = createMonster(AREAS[area].boss.species, AREAS[area].boss.level, 50);
     let st = startBattle({ party, enemy: boss, realmBonus: bonus, isBoss: true, canFlee: false });
     let pills = 3, n = 0;
     while (!st.over && n < 300) {
@@ -365,7 +365,7 @@ function simBoss(team, N, seed, bonus = 1.16, level = BOSS_PARTY_LV) {
       if (me.hp <= 0) act = { type: 'switch', to: st.ally.party.findIndex((m) => m.hp > 0) };
       else if (me.hp / stats(me, bonus).hp < 0.35 && pills > 0) { act = { type: 'item', item: 'heal_s' }; pills--; pillsUsed++; }
       else {
-        const foeEl = MONSTERS.blightjiao.element;
+        const foeEl = MONSTERS[AREAS[area].boss.species].element;
         const opts = MONSTERS[me.species].skills.map((id) => SKILLS[id]).filter((s) => s.power > 0);
         const sup = opts.filter((s) => elementMult(s.element, foeEl).eff === 'super');
         const pick = sup.length ? sup.sort((a, b) => b.power - a.power)[0]
@@ -419,6 +419,7 @@ test('資料健全：任務/技能/區域引用', () => {
   for (const a of Object.values(AREAS)) for (const [sp] of a.table) assert.ok(MONSTERS[sp] && !MONSTERS[sp].fusionOnly);
 });
 
+(await import('./test_ch2.mjs')).run({ test, warns, mulberry32, weightedPick, bestPower, simBoss, pct });
 console.log(`\n${passed} passed, ${failed} failed`);
 if (warns.length) { console.log('\n[平衡警告]'); warns.forEach((w) => console.log('  - ' + w)); } else console.log('\n[平衡] 全部達標');
 process.exit(failed ? 1 : 0);

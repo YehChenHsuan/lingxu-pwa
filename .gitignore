@@ -4,3 +4,5 @@ assets/raw/
 artifacts/reports/*.log
 __pycache__/
 *.pyc
+# 連續動作圖原始檔與 sprite-gen 工作檔（遊戲用的是 assets/img/anim_*.webp）
+assets/anim/

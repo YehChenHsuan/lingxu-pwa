@@ -1,22 +1,205 @@
 [
-  {"id": "lulu", "provider": "codex", "out": "assets/raw/lulu.png", "prompt": "Character: 'Lulu', the spirit of an ancient sentient scroll-book (a game 'system' guide). A small floating open book with a cute face on its pages, big sparkly eyes, tiny rosy cheeks, golden glowing runes floating around it, a jade bookmark ribbon like a tail, cheerful and a bit smug."},
-  {"id": "suyao", "provider": "codex", "out": "assets/raw/suyao.png", "prompt": "Character: a kind and capable teenage girl cultivator (senior martial sister), chibi 2.2 heads tall, long light-brown hair in a half-up bun with a pink peach-blossom hairpin, sky-blue and white layered robe with a pale pink sash, holding a small wooden herbal medicine gourd, gentle warm smile."},
-  {"id": "moss", "provider": "codex", "out": "assets/raw/moss.png", "prompt": "Creature 'Moss Ball' (wood element): a round fluffy ball of bright green moss with stubby little feet, two tiny leaf sprouts on top, big round sleepy-happy eyes, small flowers growing in its moss."},
-  {"id": "emberkit", "provider": "codex", "out": "assets/raw/emberkit.png", "prompt": "Creature 'Ember-tail Raccoon-dog' (fire element): a small cheeky orange-red raccoon-dog cub standing on hind legs, a big fluffy tail whose tip is a warm cartoon flame, cream belly, mischievous grin."},
-  {"id": "dewfrog", "provider": "codex", "out": "assets/raw/dewfrog.png", "prompt": "Creature 'Dewdrop Frog' (water element): a chubby sky-blue frog sitting upright, carrying one large shiny clear water droplet balanced on its back like a treasure, white belly, happy wide smile."},
-  {"id": "pebble", "provider": "codex", "out": "assets/raw/pebble.png", "prompt": "Creature 'Pebble Stump' (earth element): a sturdy little round rock creature made of warm brown and sand-colored stones, a bit of moss on its head, short thick legs, sleepy content face, tiny pebbles orbiting it."},
-  {"id": "bellfinch", "provider": "codex", "out": "assets/raw/bellfinch.png", "prompt": "Creature 'Golden Bell Finch' (metal element): a small round bird with shiny thin golden metallic feathers, a tiny golden bell hanging at its neck, long elegant tail feathers, wings spread proudly."},
-  {"id": "bamboo", "provider": "codex", "out": "assets/raw/bamboo.png", "prompt": "Creature 'Bamboo Shadow Weasel' (wood element): a slim agile green-and-cream weasel with bamboo-leaf shaped ears and a tail like a bamboo leaf fan, holding a small bamboo shoot, sly playful eyes, dynamic pose."},
-  {"id": "magmashell", "provider": "codex", "out": "assets/raw/magmashell.png", "prompt": "Creature 'Magma Tortoise' (fire element): a chunky friendly tortoise whose dark rocky shell has glowing warm orange magma cracks, small steam puffs, calm smiling face, short thick legs."},
-  {"id": "cloudkoi", "provider": "codex", "out": "assets/raw/cloudkoi.png", "prompt": "Creature 'Cloud-pattern Koi' (water element): a floating white and light-blue koi fish swimming through the air, scales with swirling cloud patterns, long flowing translucent fins, wisps of mist around it."},
-  {"id": "jadedeer", "provider": "codex", "out": "assets/raw/jadedeer.png", "prompt": "Rare creature 'Spirit Wood Deer' (wood element, evolved fusion): a graceful young deer with jade-green fur, antlers made of branches blooming with pink and white flowers, glowing leaf patterns on its body, gentle noble expression, slightly bigger and more majestic."},
-  {"id": "azureqilin", "provider": "codex", "out": "assets/raw/azureqilin.png", "prompt": "Rare creature 'Azure-flame Qilin cub' (fire element, evolved fusion): a small heroic qilin cub with golden scales and a flowing mane of bright azure-blue flames, hooves wreathed in blue fire, single small horn, brave determined expression, dynamic leaping pose."},
-  {"id": "rockrhino", "provider": "codex", "out": "assets/raw/rockrhino.png", "prompt": "Rare creature 'Boulder Rhino' (earth element, evolved fusion): a stocky chibi rhinoceros made of layered sandstone armor plates with glowing amber cracks, a big crystal horn, small determined eyes, very sturdy powerful stance."},
-  {"id": "tidalkoi", "provider": "codex", "out": "assets/raw/tidalkoi.png", "prompt": "Rare creature 'Tidal Koi Dragon' (water element, evolved fusion): a young serpentine eastern dragon that was once a koi, deep blue and white scales, koi-like whiskers and flowing fins, swirling water ribbons around it, proud cheerful face."},
-  {"id": "blightjiao", "provider": "codex", "out": "assets/raw/blightjiao.png", "prompt": "Boss creature 'Blight-heart Jiao' (water element): a large coiled eastern water-dragon (jiao) with teal and dark navy scales, partially corrupted by drifting purple-black mist, glowing sad purple eyes, a cracked pearl on its forehead. Still cute chibi game style, imposing but not gory or scary, suitable for children."},
-  {"id": "cauldron", "provider": "codex", "out": "assets/raw/cauldron.png", "prompt": "Object: a magical three-legged bronze cauldron (ding) used to fuse spirit creatures, round belly with jade inlays and cloud engravings, two handles, swirling rainbow spirit energy and sparkles rising from its open top. Object only."},
-  {"id": "bg_title", "provider": "antigravity", "out": "assets/raw/bg_title.png", "prompt": "Floating fantasy islands broken apart in a luminous sky at sunrise, a giant ancient broken stone pillar in the distance, waterfalls falling from the islands into clouds, glowing spirit streams of light connecting islands, peach blossom petals in the air."},
-  {"id": "bg_town", "provider": "antigravity", "out": "assets/raw/bg_town.png", "prompt": "A peaceful small eastern fantasy mountain town 'Qinglan Town' street on a sunny morning, wooden houses with curved tiled roofs, red lanterns, a herbal medicine shop sign shape without readable text, a stone bridge over a stream, green hills and misty mountains behind."},
-  {"id": "bg_forest", "provider": "antigravity", "out": "assets/raw/bg_forest.png", "prompt": "A misty bamboo forest path, tall bright green bamboo, soft sunbeams through morning fog, small glowing spirit fireflies, mossy stones, a dirt path leading forward into the forest."},
-  {"id": "bg_valley", "provider": "antigravity", "out": "assets/raw/bg_valley.png", "prompt": "A canyon of red and orange rocks 'Red Rock Valley', warm glowing magma streams in rock cracks, steam vents, a cool misty turquoise pool at the canyon bottom, dramatic but friendly sky."}
+ {
+  "id": "lulu",
+  "provider": "codex",
+  "out": "assets/raw/lulu.png",
+  "prompt": "Character: 'Lulu', the spirit of an ancient sentient scroll-book (a game 'system' guide). A small floating open book with a cute face on its pages, big sparkly eyes, tiny rosy cheeks, golden glowing runes floating around it, a jade bookmark ribbon like a tail, cheerful and a bit smug."
+ },
+ {
+  "id": "suyao",
+  "provider": "codex",
+  "out": "assets/raw/suyao.png",
+  "prompt": "Character: a kind and capable teenage girl cultivator (senior martial sister), chibi 2.2 heads tall, long light-brown hair in a half-up bun with a pink peach-blossom hairpin, sky-blue and white layered robe with a pale pink sash, holding a small wooden herbal medicine gourd, gentle warm smile."
+ },
+ {
+  "id": "moss",
+  "provider": "codex",
+  "out": "assets/raw/moss.png",
+  "prompt": "Creature 'Moss Ball' (wood element): a round fluffy ball of bright green moss with stubby little feet, two tiny leaf sprouts on top, big round sleepy-happy eyes, small flowers growing in its moss."
+ },
+ {
+  "id": "emberkit",
+  "provider": "codex",
+  "out": "assets/raw/emberkit.png",
+  "prompt": "Creature 'Ember-tail Raccoon-dog' (fire element): a small cheeky orange-red raccoon-dog cub standing on hind legs, a big fluffy tail whose tip is a warm cartoon flame, cream belly, mischievous grin."
+ },
+ {
+  "id": "dewfrog",
+  "provider": "codex",
+  "out": "assets/raw/dewfrog.png",
+  "prompt": "Creature 'Dewdrop Frog' (water element): a chubby sky-blue frog sitting upright, carrying one large shiny clear water droplet balanced on its back like a treasure, white belly, happy wide smile."
+ },
+ {
+  "id": "pebble",
+  "provider": "codex",
+  "out": "assets/raw/pebble.png",
+  "prompt": "Creature 'Pebble Stump' (earth element): a sturdy little round rock creature made of warm brown and sand-colored stones, a bit of moss on its head, short thick legs, sleepy content face, tiny pebbles orbiting it."
+ },
+ {
+  "id": "bellfinch",
+  "provider": "codex",
+  "out": "assets/raw/bellfinch.png",
+  "prompt": "Creature 'Golden Bell Finch' (metal element): a small round bird with shiny thin golden metallic feathers, a tiny golden bell hanging at its neck, long elegant tail feathers, wings spread proudly."
+ },
+ {
+  "id": "bamboo",
+  "provider": "codex",
+  "out": "assets/raw/bamboo.png",
+  "prompt": "Creature 'Bamboo Shadow Weasel' (wood element): a slim agile green-and-cream weasel with bamboo-leaf shaped ears and a tail like a bamboo leaf fan, holding a small bamboo shoot, sly playful eyes, dynamic pose."
+ },
+ {
+  "id": "magmashell",
+  "provider": "codex",
+  "out": "assets/raw/magmashell.png",
+  "prompt": "Creature 'Magma Tortoise' (fire element): a chunky friendly tortoise whose dark rocky shell has glowing warm orange magma cracks, small steam puffs, calm smiling face, short thick legs."
+ },
+ {
+  "id": "cloudkoi",
+  "provider": "codex",
+  "out": "assets/raw/cloudkoi.png",
+  "prompt": "Creature 'Cloud-pattern Koi' (water element): a floating white and light-blue koi fish swimming through the air, scales with swirling cloud patterns, long flowing translucent fins, wisps of mist around it."
+ },
+ {
+  "id": "jadedeer",
+  "provider": "codex",
+  "out": "assets/raw/jadedeer.png",
+  "prompt": "Rare creature 'Spirit Wood Deer' (wood element, evolved fusion): a graceful young deer with jade-green fur, antlers made of branches blooming with pink and white flowers, glowing leaf patterns on its body, gentle noble expression, slightly bigger and more majestic."
+ },
+ {
+  "id": "azureqilin",
+  "provider": "codex",
+  "out": "assets/raw/azureqilin.png",
+  "prompt": "Rare creature 'Azure-flame Qilin cub' (fire element, evolved fusion): a small heroic qilin cub with golden scales and a flowing mane of bright azure-blue flames, hooves wreathed in blue fire, single small horn, brave determined expression, dynamic leaping pose."
+ },
+ {
+  "id": "rockrhino",
+  "provider": "codex",
+  "out": "assets/raw/rockrhino.png",
+  "prompt": "Rare creature 'Boulder Rhino' (earth element, evolved fusion): a stocky chibi rhinoceros made of layered sandstone armor plates with glowing amber cracks, a big crystal horn, small determined eyes, very sturdy powerful stance."
+ },
+ {
+  "id": "tidalkoi",
+  "provider": "codex",
+  "out": "assets/raw/tidalkoi.png",
+  "prompt": "Rare creature 'Tidal Koi Dragon' (water element, evolved fusion): a young serpentine eastern dragon that was once a koi, deep blue and white scales, koi-like whiskers and flowing fins, swirling water ribbons around it, proud cheerful face."
+ },
+ {
+  "id": "blightjiao",
+  "provider": "codex",
+  "out": "assets/raw/blightjiao.png",
+  "prompt": "Boss creature 'Blight-heart Jiao' (water element): a large coiled eastern water-dragon (jiao) with teal and dark navy scales, partially corrupted by drifting purple-black mist, glowing sad purple eyes, a cracked pearl on its forehead. Still cute chibi game style, imposing but not gory or scary, suitable for children."
+ },
+ {
+  "id": "cauldron",
+  "provider": "codex",
+  "out": "assets/raw/cauldron.png",
+  "prompt": "Object: a magical three-legged bronze cauldron (ding) used to fuse spirit creatures, round belly with jade inlays and cloud engravings, two handles, swirling rainbow spirit energy and sparkles rising from its open top. Object only."
+ },
+ {
+  "id": "bg_title",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_title.png",
+  "prompt": "Floating fantasy islands broken apart in a luminous sky at sunrise, a giant ancient broken stone pillar in the distance, waterfalls falling from the islands into clouds, glowing spirit streams of light connecting islands, peach blossom petals in the air."
+ },
+ {
+  "id": "bg_town",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_town.png",
+  "prompt": "A peaceful small eastern fantasy mountain town 'Qinglan Town' street on a sunny morning, wooden houses with curved tiled roofs, red lanterns, a herbal medicine shop sign shape without readable text, a stone bridge over a stream, green hills and misty mountains behind."
+ },
+ {
+  "id": "bg_forest",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_forest.png",
+  "prompt": "A misty bamboo forest path, tall bright green bamboo, soft sunbeams through morning fog, small glowing spirit fireflies, mossy stones, a dirt path leading forward into the forest."
+ },
+ {
+  "id": "bg_valley",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_valley.png",
+  "prompt": "A canyon of red and orange rocks 'Red Rock Valley', warm glowing magma streams in rock cracks, steam vents, a cool misty turquoise pool at the canyon bottom, dramatic but friendly sky."
+ },
+ {
+  "id": "boatman",
+  "provider": "codex",
+  "out": "assets/raw/boatman.png",
+  "prompt": "Character: 'Old Anchor', a burly but friendly middle-aged sky-boat captain, chibi 2.2 heads tall, sun-tanned, short grey beard, big grin, wearing a navy and brass sailor-style eastern robe with rolled sleeves, a small brass anchor pendant, a coiled rope over one shoulder, holding a wooden tobacco-less pipe shaped like a cloud."
+ },
+ {
+  "id": "cloudsheep",
+  "provider": "codex",
+  "out": "assets/raw/cloudsheep.png",
+  "prompt": "Creature 'Cloud Fleece Sheep' (metal element): a round fluffy lamb whose wool is a soft white cloud, small curled brass horns, a shiny brass bell on a red string at its neck, calm sleepy smile, tiny hooves."
+ },
+ {
+  "id": "ashmouse",
+  "provider": "codex",
+  "out": "assets/raw/ashmouse.png",
+  "prompt": "Creature 'Ember-tail Mouse' (fire element): a small quick orange mouse with big round ears, a long tail trailing glowing embers and tiny sparks, nervous but brave expression, holding a tiny leaf umbrella because it fears water."
+ },
+ {
+  "id": "vinegecko",
+  "provider": "codex",
+  "out": "assets/raw/vinegecko.png",
+  "prompt": "Creature 'Vine Gecko' (wood element): a cheerful leaf-green gecko with little vines and small leaves growing along its back and tail, sticky round toe pads, big curious eyes, clinging pose."
+ },
+ {
+  "id": "sandtoad",
+  "provider": "codex",
+  "out": "assets/raw/sandtoad.png",
+  "prompt": "Creature 'Sand Drum Toad' (earth element): a plump sandy-yellow toad with a big round belly patterned like a drum skin, ochre spots, small pebbles on its back, puffed cheeks, proud expression, sand swirling around its feet."
+ },
+ {
+  "id": "skywhale",
+  "provider": "codex",
+  "out": "assets/raw/skywhale.png",
+  "prompt": "Rare creature 'Sky Cloud Whale' (water element, evolved fusion): a small friendly whale floating in the air carrying a fluffy cloud sea on its back, white and sky-blue body with wave patterns, gentle smile, little fins like clouds, tiny rainbow above."
+ },
+ {
+  "id": "sandscorp",
+  "provider": "codex",
+  "out": "assets/raw/sandscorp.png",
+  "prompt": "Rare creature 'Crimson Sand Scorpion' (earth element, evolved fusion): a cute armored chibi scorpion with red-orange sandstone shell plates holding glowing ember cores, rounded friendly claws, tail tip glowing like a small flame, red sand swirling, determined cute face."
+ },
+ {
+  "id": "blightroc",
+  "provider": "codex",
+  "out": "assets/raw/blightroc.png",
+  "prompt": "Boss creature 'Blight-feather Roc' (metal element): a large majestic eastern roc bird with steel-grey and bronze feathers, partially corrupted by drifting purple-black mist, glowing sad violet eyes, wings spread wide, a cracked golden feather crest. Cute chibi game style, imposing but not gory or scary, suitable for children."
+ },
+ {
+  "id": "bg_dock",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_dock.png",
+  "prompt": "A floating sky harbor town 'Cloud Ferry Dock' on the edge of a floating island, wooden piers extending over a sea of clouds, moored flying wooden sky-boats with cloth sails, lanterns, ropes and crates, sunset golden light, distant floating islands."
+ },
+ {
+  "id": "bg_cloudpath",
+  "provider": "antigravity",
+  "out": "assets/raw/bg_cloudpath.png",
+  "prompt": "A narrow wooden plank walkway (plank road) along the cliffs of a floating island above a sea of clouds, rope railings, small shrines, wind-bent pine trees, flocks of birds, bright blue sky."
+ },
+ {
+  "id": "pano_forest",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_forest.png",
+  "model": "gemini-3.8-flash-medium",
+  "pano": true,
+  "prompt": "misty bamboo forest, tall green bamboo stalks, soft sunbeams, mossy rocks, a dirt path running horizontally across the lower third"
+ },
+ {
+  "id": "pano_valley",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_valley.png",
+  "pano": true,
+  "prompt": "red and orange rock canyon with glowing magma cracks and steam vents, a sandy path running horizontally across the lower third"
+ },
+ {
+  "id": "pano_cloudpath",
+  "provider": "antigravity",
+  "out": "assets/raw/pano_cloudpath.png",
+  "pano": true,
+  "prompt": "wooden plank road along floating island cliffs above a sea of clouds, rope railings, pine trees, the plank road running horizontally across the lower third",
+  "model": "gemini-4-argon-medium"
+ }
 ]

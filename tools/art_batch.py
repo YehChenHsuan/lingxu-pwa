@@ -34,7 +34,11 @@ def run(item, provider):
                "--report", str(out.with_suffix(".report.json")), "--transparent", "--alpha-mode", "native", "--trim-alpha",
                "--ref", str(ROOT / "assets/raw/hero.png")]
     else:
-        cmd += ["--model", item.get("model", "gemini-3.8-flash-medium"), "--prompt", STYLE_A + item["prompt"] + TAIL_A]
+        if item.get("pano"):   # 橫向捲動用全景
+            pr = ("Wide horizontal 16:9 side-scrolling game background panorama, side view, cute bright Japanese chibi fantasy RPG with Chinese xianxia flavor, soft painterly cel style, high-brightness gentle colors. Scene: " + item["prompt"] +
+                  ". The left and right edges must continue naturally so the image can loop horizontally (seamless tile). No characters, no creatures, no text, no UI, no watermark.")
+        else: pr = STYLE_A + item["prompt"] + TAIL_A
+        cmd += ["--model", item.get("model", "gemini-3.8-flash-medium"), "--prompt", pr]
     t = time.time()
     for attempt in range(2):
         if attempt and provider != "codex": cmd = cmd + ["--overwrite"]

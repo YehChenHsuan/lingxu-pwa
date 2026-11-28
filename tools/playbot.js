@@ -1,4 +1,4 @@
-// 瀏覽器內自動試玩機器人：用畫面上的同一套 API 把第一回從頭打到尾，統計步數與估計遊玩時間。
+// 瀏覽器內自動通關機器人：用畫面上的同一套 API 從頭打到指定旗標（demoClear＝第一回、ch2Clear＝第二回），統計步數與估計時間。
 // 用法（在遊戲頁面主控台）：await (await import('/tools/playbot.js')).run(800)  → 回傳進度摘要；可重複呼叫接續。
 const S = window.__LX, A = S.api;
 const BOT = window.__BOT || (window.__BOT = { explores: 0, battles: 0, wins: 0, loses: 0, catches: 0, fuses: 0, dialogs: 0, turns: 0, estSec: 0, log: [] });
@@ -44,30 +44,32 @@ function stepBot() {
     if (am.hp < maxHp(am) * .3 && it.heal_s > 0) { A.act({ type: 'item', item: 'heal_s', target: b.bs.ally.active }); return; }
     A.act({ type: 'skill', skill: pickSkill(b) }); return;
   }
-  if (S.walk > 0) { S.step(.3); return; }
+  if (S.walk > 0 || S.pendingFight || S.alert > 0 || (window.__TR && window.__TR.on)) { S.step(.3); return; }
   if (A.canBreak()) { A.doBreakthrough(); BOT.log.push('breakthrough'); return; }
   const g = S.game, hurt = g.party.reduce((s, m) => s + m.hp, 0) < g.party.reduce((s, m) => s + maxHp(m), 0) * .55;
   if (S.scene === 'town') {
     if (hurt) { A.heal(); BOT.estSec += 4; }
     if (g.hero.stones >= 45 && (g.items.tali || 0) < 3) { /* 買符 */ }
     arrangeParty(); if (tryFuse()) { arrangeParty(); return; }
-    A.toArea(g.flags.valley ? 'valley' : 'forest'); S.step(1); BOT.estSec += 3; return;
+    if (g.flags.dock) { if (S.hub !== 'dock') A.toHub('dock'); else A.toArea('cloudpath'); }
+    else A.toArea(g.flags.valley ? 'valley' : 'forest');
+    S.step(1); BOT.estSec += 3; return;
   }
   if (S.scene === 'area') {
     arrangeParty(); if (tryFuse()) return;
     if (hurt) { A.toTown(); S.step(1); BOT.estSec += 3; return; }
-    if (S.area === 'forest' && g.flags.valley) { A.toTown(); return; }
+    if ((S.area === 'forest' && g.flags.valley) || (S.area !== 'cloudpath' && g.flags.dock)) { A.toTown(); return; }
     A.doExplore(); BOT.explores++; BOT.estSec += 2.5; S.step(.9); return;
   }
   S.step(.5);
 }
-export async function run(n = 500) {
+export async function run(n = 500, until = 'demoClear') {
   await deps();
-  for (let i = 0; i < n && !(S.game && S.game.flags.demoClear); i++) { try { stepBot(); } catch (e) { BOT.log.push('ERR ' + e.message); return summary('error: ' + e.message + ' @' + (e.stack || '').split('\n')[1]); } }
+  for (let i = 0; i < n && !(S.game && S.game.flags[until]); i++) { try { stepBot(); } catch (e) { BOT.log.push('ERR ' + e.message); return summary('error: ' + e.message + ' @' + (e.stack || '').split('\n')[1]); } }
   return summary();
 }
 function summary(extra) {
   const g = S.game || {}; const h = g.hero || {};
-  return JSON.stringify({ extra, scene: S.scene, demoClear: !!(g.flags && g.flags.demoClear), realm: h.realm, cult: h.cultivation, stones: h.stones, party: (g.party || []).map(m => m.species + m.level), bag: (g.bag || []).length,
+  return JSON.stringify({ extra, scene: S.scene, hub: S.hub, demoClear: !!(g.flags && g.flags.demoClear), ch2Clear: !!(g.flags && g.flags.ch2Clear), realm: h.realm, cult: h.cultivation, stones: h.stones, party: (g.party || []).map(m => m.species + m.level), bag: (g.bag || []).length,
     done: Object.keys((g.quests || {}).done || {}), active: (g.quests || {}).active, explore: g.explore, items: g.items, ...BOT, log: BOT.log.slice(-8), estMin: +(BOT.estSec / 60).toFixed(1) });
 }

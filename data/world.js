@@ -4,6 +4,8 @@ export const RECIPES = [
   { a: 'emberkit', b: 'bellfinch', result: 'azureqilin' },
   { a: 'pebble', b: 'magmashell', result: 'rockrhino' },
   { a: 'dewfrog', b: 'cloudkoi', result: 'tidalkoi' },
+  { a: 'cloudsheep', b: 'cloudkoi', result: 'skywhale' },      // 第二回
+  { a: 'ashmouse', b: 'sandtoad', result: 'sandscorp' },       // 第二回
 ];
 
 // index 0 = 練氣一層。bonus：妖靈全屬性乘數；levelCap：妖靈等級上限
@@ -17,8 +19,11 @@ export const REALMS = [
   { id: 'qi7', name: '練氣七層', xpToNext: 225 },
   { id: 'qi8', name: '練氣八層', xpToNext: 275 },
   { id: 'qi9', name: '練氣九層', xpToNext: 330 },        // 滿了也要「築基丹」才能突破
-  { id: 'zhuji', name: '築基期', xpToNext: Infinity },
-].map((r, i) => ({ ...r, bonus: +(1 + i * .04).toFixed(2), levelCap: i < 9 ? (i + 1) * 2 + 4 : 30 }));
+  { id: 'zhuji', name: '築基初期', xpToNext: 900 },        // index 9（id 沿用，舊存檔相容）
+  { id: 'zhuji2', name: '築基中期', xpToNext: 1600 },
+  { id: 'zhuji3', name: '築基後期', xpToNext: 2400 },
+  { id: 'jindan', name: '金丹期', xpToNext: Infinity },
+].map((r, i) => ({ ...r, bonus: +(1 + i * .04).toFixed(2), levelCap: i < 9 ? (i + 1) * 2 + 4 : 26 + (i - 9) * 4 }));
 export const BREAKTHROUGH_ITEM = 'pill';                  // 練氣九層 → 築基 需要
 
 export const ITEMS = {
@@ -37,7 +42,17 @@ export const AREAS = {
   valley: { id: 'valley', name: '赤岩谷', bg: 'bg_valley', levels: [5, 8], step: 7, odds: { battle: .72, item: .18, story: .1 },
     table: [['magmashell', 3], ['cloudkoi', 3], ['pebble', 2], ['bellfinch', 2], ['emberkit', 1], ['bamboo', 1]],
     loot: [['tali', 2], ['tali_hi', 1], ['heal_s', 3], ['heal_l', 1], ['stones', 3]], stories: ['ev_valley_1', 'ev_valley_2', 'ev_valley_3'],
-    boss: { species: 'blightjiao', level: 10, at: 100 } },
+    boss: { species: 'blightjiao', level: 10, at: 100, unlock: 'boss', defeated: 'bossDefeated' } },
+  // ── 第二回 ──
+  cloudpath: { id: 'cloudpath', name: '浮雲棧道', bg: 'bg_cloudpath', levels: [10, 14], step: 6, odds: { battle: .72, item: .18, story: .1 },
+    table: [['cloudsheep', 3], ['ashmouse', 3], ['vinegecko', 3], ['sandtoad', 2], ['cloudkoi', 1], ['bellfinch', 1]],
+    loot: [['tali', 2], ['tali_hi', 2], ['heal_s', 2], ['heal_l', 2], ['stones', 3]], stories: ['ev_cloud_1', 'ev_cloud_2', 'ev_cloud_3'],
+    boss: { species: 'blightroc', level: 19, at: 100, unlock: 'boss2', defeated: 'boss2Defeated' } },
+};
+// 據點（城鎮）
+export const TOWNS = {
+  town: { id: 'town', name: '青嵐鎮', bg: 'bg_town', chapter: 1 },
+  dock: { id: 'dock', name: '雲渡口', bg: 'bg_dock', chapter: 2 },
 };
 export const SHOP = ['heal_s', 'heal_l', 'tali', 'tali_hi'];
 
@@ -49,10 +64,20 @@ export const QUESTS = {
   m4: { id: 'm4', kind: 'main', title: '凝氣四層', desc: '修煉至練氣四層。', goal: { type: 'realm', count: 3 }, reward: { items: { tali_hi: 1 }, unlock: 'valley' }, next: 'm5' },
   m5: { id: 'm5', kind: 'main', title: '深入赤岩', desc: '赤岩谷探索度達到 100%。', goal: { type: 'explore', target: 'valley', count: 100 }, reward: { items: { heal_l: 2 }, unlock: 'boss' }, next: 'm6' },
   m6: { id: 'm6', kind: 'main', title: '寒潭之主', desc: '擊敗谷底的蝕心蛟。', goal: { type: 'boss', count: 1 }, reward: { cultivation: 9999, items: { pill: 1 } }, next: 'm7' },
-  m7: { id: 'm7', kind: 'main', title: '一念築基', desc: '服下築基丹，突破築基期。', goal: { type: 'realm', count: 9 }, reward: { stones: 200 } },
+  m7: { id: 'm7', kind: 'main', title: '一念築基', desc: '服下築基丹，突破築基期。', goal: { type: 'realm', count: 9 }, reward: { stones: 200, unlock: 'dock' }, next: 'm8' },
+  // ── 第二回 浮陸渡口 ──
+  m8: { id: 'm8', kind: 'main', title: '雲舟啟航', desc: '搭雲舟到雲渡口，浮雲棧道探索 15%。', goal: { type: 'explore', target: 'cloudpath', count: 15 }, reward: { stones: 80, items: { tali_hi: 2 } }, next: 'm9' },
+  m9: { id: 'm9', kind: 'main', title: '浮陸新識', desc: '萬靈錄收服數達到 13 種。', goal: { type: 'catchKinds', count: 13 }, reward: { cultivation: 120, items: { heal_l: 1 } }, next: 'm10' },
+  m10: { id: 'm10', kind: 'main', title: '鼎煉雲鯨', desc: '用煉妖鼎煉出一隻配方妖靈。', goal: { type: 'recipe', count: 1 }, reward: { stones: 120 }, next: 'm11' },
+  m11: { id: 'm11', kind: 'main', title: '棧道盡頭', desc: '浮雲棧道探索度達到 100%。', goal: { type: 'explore', target: 'cloudpath', count: 100 }, reward: { items: { heal_l: 2 }, unlock: 'boss2' }, next: 'm12' },
+  m12: { id: 'm12', kind: 'main', title: '鐵羽蔽天', desc: '擊敗航道上的蝕羽鵬。', goal: { type: 'boss', count: 1 }, reward: { cultivation: 300, stones: 300 }, next: 'm13' },
+  m13: { id: 'm13', kind: 'main', title: '道基漸穩', desc: '修煉至築基中期。', goal: { type: 'realm', count: 10 }, reward: { stones: 200, items: { tali_hi: 3 } } },
+  s5: { id: 's5', kind: 'side', title: '老錨的委託', desc: '累計擊敗 12 隻妖靈。', goal: { type: 'defeat', count: 12 }, reward: { stones: 150, items: { heal_l: 1 } } },
+  s6: { id: 's6', kind: 'side', title: '雲中奇珍', desc: '萬靈錄收服數達到 16 種。', goal: { type: 'catchKinds', count: 16 }, reward: { items: { tali_hi: 3 }, cultivation: 80 } },
   s1: { id: 's1', kind: 'side', title: '圖鑑新頁', desc: '收服 3 種不同的妖靈。', goal: { type: 'catchKinds', count: 3 }, reward: { items: { tali_hi: 2 } } },
   s2: { id: 's2', kind: 'side', title: '淨化黑霧', desc: '累計擊敗 10 隻妖靈。', goal: { type: 'defeat', count: 10 }, reward: { stones: 80, cultivation: 30 } },
   s3: { id: 's3', kind: 'side', title: '三人成行', desc: '讓隊伍湊滿 3 隻妖靈。', goal: { type: 'party', count: 3 }, reward: { items: { heal_l: 1 } } },
   s4: { id: 's4', kind: 'side', title: '鼎中奇緣', desc: '用配方煉出一隻配方限定妖靈。', goal: { type: 'recipe', count: 1 }, reward: { stones: 100, cultivation: 40 } },
 };
 export const START_QUESTS = ['m1', 's1', 's2', 's3', 's4'];
+export const CH2_SIDE_QUESTS = ['s5', 's6'];        // 進入第二回（m8 發布）時一併發布

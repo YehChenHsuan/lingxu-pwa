@@ -30,8 +30,8 @@ export function explore(state, areaId, rng) {
   s.explore[areaId] = Math.min(100, (s.explore[areaId] || 0) + area.step);
 
   const b = area.boss;
-  if (b && s.explore[areaId] >= b.at && s.flags.boss && s.flags.bossDefeated !== true) {
-    return { state: s, event: { t: 'boss', species: b.species, level: b.level } };
+  if (b && s.explore[areaId] >= b.at && s.flags[b.unlock || 'boss'] && s.flags[b.defeated || 'bossDefeated'] !== true) {
+    return { state: s, event: { t: 'boss', species: b.species, level: b.level, flag: b.defeated || 'bossDefeated' } };
   }
 
   const { battle, item, story } = area.odds;

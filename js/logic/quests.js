@@ -1,5 +1,5 @@
 // 宿主任務系統（萬靈錄）
-import { QUESTS } from '../../data/world.js';
+import { QUESTS, CH2_SIDE_QUESTS } from '../../data/world.js';
 import { addCultivation } from './realm.js';
 
 const STATE_BASED = new Set(['realm', 'explore', 'party', 'catchKinds']);
@@ -38,6 +38,7 @@ function complete(s, id) {
     s.quests.active.push(q.next);
     s.quests.progress[q.next] = 0;
   }
+  if (q.next === 'm8') for (const sid of CH2_SIDE_QUESTS) if (!s.quests.done[sid] && !s.quests.active.includes(sid)) { s.quests.active.push(sid); s.quests.progress[sid] = 0; }
   return reward;
 }
 
@@ -47,7 +48,7 @@ export function notify(state, ev) {
   const s = structuredClone(state);
   const completed = [];
   const rewards = {};
-  if (ev.type === 'boss') s.flags.bossDefeated = true;
+  if (ev.type === 'boss') s.flags[ev.flag || 'bossDefeated'] = true;
 
   for (const id of s.quests.active) {
     const g = QUESTS[id]?.goal;

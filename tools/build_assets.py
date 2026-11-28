@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW, OUT, ICON = ROOT / "assets/raw", ROOT / "assets/img", ROOT / "icons"
 OUT.mkdir(parents=True, exist_ok=True); ICON.mkdir(exist_ok=True)
 # 遊戲中最大顯示高度（虛擬像素 @1080 寬）。手機 DPR 2~3 但虛擬畫布已縮放約 0.35~0.4，取 1.0 倍即可清晰。
-SPRITE_H = {"hero": 640, "suyao": 600, "lulu": 360, "blightjiao": 600, "cauldron": 440}
+SPRITE_H = {"hero": 640, "suyao": 600, "boatman": 620, "lulu": 360, "blightjiao": 600, "blightroc": 600, "cauldron": 440}
 DEFAULT_SPRITE_H = 480
 BG_SIZE = (720, 1290)
 
@@ -90,6 +90,44 @@ def process_bg(bid):
     out = OUT / f"{bid}.webp"; im.save(out, "WEBP", quality=74, method=6)
     return out, ""
 
+def process_pano(pid):
+    """橫向全景：最右 12% 與最左端交叉淡化後裁掉，左右接起來就沒有接縫（不用鏡像，避免對稱感）。"""
+    import numpy as np
+    src = RAW / f"{pid}.png"
+    if not src.exists(): return None, "missing"
+    a = np.asarray(Image.open(src).convert("RGB")).astype(np.float32); h, w, _ = a.shape; n = int(w * .12)
+    t = np.linspace(0, 1, n)[None, :, None]
+    out = a[:, :w - n].copy(); out[:, :n] = a[:, w - n:] * (1 - t) + a[:, :n] * t
+    im = Image.fromarray(out.clip(0, 255).astype("uint8"))
+    o = OUT / f"{pid}.webp"; im.save(o, "WEBP", quality=72, method=6)
+    return o, "（無縫接合）"
+
+def build_anims():
+    """assets/anim/<物種>/walk_0..N.png、hop_0..N.png → assets/img/anim_<物種>_<動作>.webp（橫向圖集，各格同尺寸、腳底對齊）
+    並寫出 js/anims.js：window.ANIMS = { 物種: { 動作: 格數, fw: 格寬, fh: 格高 } }"""
+    import glob, json as _j
+    meta = {}
+    for d in sorted((ROOT / "assets/anim").glob("*")):
+        if not d.is_dir() or d.name.startswith("."): continue
+        for act in ("walk", "hop"):
+            files = sorted(d.glob(f"{act}_*.png"), key=lambda p: int(p.stem.split("_")[-1]))
+            if not files: continue
+            ims = [clean_alpha(Image.open(f).convert("RGBA")) for f in files]
+            boxes = [im.getchannel("A").getbbox() for im in ims]
+            if not all(boxes): continue
+            # 共同裁切框：保留各格相對位置（腳底對齊），再統一縮放到 300px 高
+            l = min(b[0] for b in boxes); t = min(b[1] for b in boxes); r = max(b[2] for b in boxes); btm = max(b[3] for b in boxes)
+            ims = [im.crop((l, t, r, btm)) for im in ims]
+            fh = 300; fw = round((r - l) * fh / (btm - t))
+            ims = [sticker_outline(im.resize((fw - 2 * OUTLINE, fh - 2 * OUTLINE), Image.LANCZOS)) for im in ims]
+            fw, fh = ims[0].size
+            strip = Image.new("RGBA", (fw * len(ims), fh), (0, 0, 0, 0))
+            for i, im in enumerate(ims): strip.alpha_composite(im, (i * fw, 0))
+            strip.save(OUT / f"anim_{d.name}_{act}.webp", "WEBP", quality=84, alpha_quality=100, method=6)
+            meta.setdefault(d.name, {"fw": fw, "fh": fh})[act] = len(ims)
+    (ROOT / "js/anims.js").write_text("// 由 tools/build_assets.py 自動產生：探索時的連續動作圖集\nwindow.ANIMS = " + _j.dumps(meta) + ";\n", encoding="utf-8")
+    return meta
+
 def icons():
     bg = Image.new("RGBA", (512, 512), (30, 42, 68, 255)); d = ImageDraw.Draw(bg)
     d.ellipse((40, 40, 472, 472), fill=(247, 201, 72, 255))
@@ -104,7 +142,7 @@ def icons():
     q(m).save(ICON / "icon-maskable-512.png", optimize=True)
 
 def write_sw():
-    files = ["./", "index.html", "manifest.webmanifest", "js/audio-files.js"]
+    files = ["./", "index.html", "manifest.webmanifest", "js/audio-files.js", "js/anims.js"]
     for p in sorted((ROOT / "js").rglob("*.js")): files.append(p.relative_to(ROOT).as_posix())
     for p in sorted((ROOT / "data").glob("*.js")): files.append(p.relative_to(ROOT).as_posix())
     for p in sorted(OUT.glob("*.webp")): files.append(p.relative_to(ROOT).as_posix())
@@ -126,13 +164,14 @@ if __name__ == "__main__":
     before = after = 0; rows = []
     for sid in ids:
         is_bg = sid.startswith("bg_")
-        out, note = process_bg(sid) if is_bg else process_sprite(sid)
+        out, note = process_pano(sid) if sid.startswith("pano_") else process_bg(sid) if is_bg else process_sprite(sid)
         src = RAW / f"{sid}.png"
         b = src.stat().st_size if src.exists() else 0
         if out:
             a = out.stat().st_size; before += b; after += a
             with Image.open(out) as im: rows.append(f"{sid:12s} {b/1024:8.0f} KB → {a/1024:6.1f} KB  {im.size[0]}x{im.size[1]} {note}")
         else: rows.append(f"{sid:12s} 缺圖 {note}")
-    icons(); ver, n = write_sw()
+    anims = build_anims(); icons(); ver, n = write_sw()
+    print("連續動作圖：", anims or "無")
     print("\n".join(rows))
     print(f"總計 {before/1048576:.1f} MB → {after/1048576:.2f} MB（{after/max(before,1)*100:.1f}%）；sw 版本 {ver}，快取 {n} 個檔案")

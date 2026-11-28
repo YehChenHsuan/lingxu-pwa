@@ -1,11 +1,26 @@
 // 存檔根物件與狀態操作（純函式，皆回傳新物件）
-import { ITEMS, SHOP, START_QUESTS } from '../../data/world.js';
+import { ITEMS, SHOP, START_QUESTS, CH2_SIDE_QUESTS } from '../../data/world.js';
 import { stats } from './monster.js';
 import { realmBonus } from './realm.js';
 
+export const SAVE_VERSION = 2;
+
+// 逐版遷移（每一步都要永久保留）。v1 → v2：第二回。已通關第一回的存檔補發 m8 與第二回支線、開放雲渡口。
+const MIGRATIONS = {
+  1: (o) => {
+    o.explore = { cloudpath: 0, ...(o.explore || {}) };
+    const q = o.quests || (o.quests = { active: [], done: {}, progress: {} });
+    if (q.done && q.done.m7) {
+      o.flags = { ...(o.flags || {}), dock: true };
+      for (const id of ['m8', ...CH2_SIDE_QUESTS]) if (!q.done[id] && !(q.active || []).includes(id)) { (q.active || (q.active = [])).push(id); (q.progress || (q.progress = {}))[id] = 0; }
+    }
+    return o;
+  },
+};
+
 export function newGame(heroName) {
   return {
-    v: 1,
+    v: SAVE_VERSION,
     hero: { name: heroName, realm: 0, cultivation: 0, stones: 50 },
     party: [],
     bag: [],
@@ -14,7 +29,7 @@ export function newGame(heroName) {
     quests: { active: [...START_QUESTS], done: {}, progress: {} },
     flags: {},
     location: 'town',
-    explore: { forest: 0, valley: 0 },
+    explore: { forest: 0, valley: 0, cloudpath: 0 },
     nextUid: 1,
   };
 }
@@ -84,8 +99,16 @@ export function serialize(state) {
 export function deserialize(str) {
   let o;
   try { o = JSON.parse(str); } catch { return null; }
-  if (!o || typeof o !== 'object' || o.v !== 1 || !o.hero || !Array.isArray(o.party)) return null;
+  // 必要欄位缺一不可：不完整的存檔直接拒絕，讓呼叫方回退到 .bak 備份，而不是讀成空背包、空任務
+  if (!o || typeof o !== 'object' || !o.hero || !Array.isArray(o.party) || !o.items || typeof o.items !== 'object' || !o.quests || !Array.isArray(o.quests.active)) return null;
+  let v = o.v | 0;
+  if (v < 1 || v > SAVE_VERSION) return null;                 // 太舊或來自更新版本：拒絕，不硬讀
+  while (v < SAVE_VERSION) { o = MIGRATIONS[v](o); v += 1; o.v = v; }
   const base = newGame(o.hero.name);
+  // 修復舊版可能產生的重複 UID：重複者重新編號
+  const seen = new Set(); let nu = Math.max(o.nextUid || 1, ...[...o.party, ...(o.bag || [])].map((m) => (m.uid | 0) + 1));
+  const fix = (list) => (list || []).map((m) => { if (seen.has(m.uid)) m = { ...m, uid: nu++ }; seen.add(m.uid); return m; });
+  o.party = fix(o.party); o.bag = fix(o.bag); o.nextUid = nu;
   return {
     ...base, ...o,
     hero: { ...base.hero, ...o.hero },
@@ -96,6 +119,6 @@ export function deserialize(str) {
     flags: o.flags || {},
     explore: { ...base.explore, ...(o.explore || {}) },
     // 舊存檔缺 nextUid 時，避免與現有妖靈重複
-    nextUid: Math.max(o.nextUid || 1, ...[...o.party, ...(o.bag || [])].map((m) => (m.uid | 0) + 1)),
+    nextUid: o.nextUid,
   };
 }
